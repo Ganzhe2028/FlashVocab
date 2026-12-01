@@ -1,0 +1,154 @@
+
+> vocab2@0.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> vocab2@0.0.0 lint
+> eslint .
+
+
+> vocab2@0.0.0 test
+> npm run test:unit && npm run test:ui
+
+
+> vocab2@0.0.0 test:unit
+> node --test src/*.test.js src/**/*.test.js
+
+✔ DeepSeek preparation batches six words, preserves source fields, and keeps credentials out of results (15.920291ms)
+✔ preparation rejects missing keys, incomplete responses, wrong terms, and leaked answer words (22.553334ms)
+✔ HTTP and later-batch failures are atomic and never include response bodies or keys (11.693792ms)
+✔ preparation adds exact-target examples to inflected originals and rejects unusable generated examples (16.805042ms)
+✔ findTextRange matches case-insensitively and trims the query (6.265208ms)
+✔ getHighlightedSentence preserves the sentence's original casing (0.532ms)
+✔ getHighlightedSentence falls back to the card term (0.954125ms)
+✔ getHighlightedSentence returns null when neither focus nor term matches (0.625834ms)
+✔ American voice selection prefers a local default voice (12.469375ms)
+✔ American voice selection prefers Chrome's clear US voice over a local default (2.947166ms)
+✔ American voice selection skips macOS novelty voices (12.31625ms)
+✔ American voice selection falls back to another English voice (3.100208ms)
+✔ voice selection rejects non-English and novelty-only voices (1.347708ms)
+✔ quick-known is opt-in and commits once through normal scoring, rest, and summary paths (17.294542ms)
+✔ default spelling skips a round with no unknown words (5.747916ms)
+✔ mistakes-only spelling includes unknown words while excluding known words (5.859042ms)
+✔ preparation navigation retains the spelling queue, input, score, and Undo slot (0.858459ms)
+✔ mcq unknown answers score once as mistakes and finish normally (1.688292ms)
+✔ scenario unknown answers score once as mistakes and finish normally (7.636333ms)
+✔ unknown answers are rejected for word-bank and contrast questions (6.808584ms)
+✔ live quiz scores one selection per question and returns to the retained learning scene (0.798542ms)
+✔ stable IDs distinguish identical duplicate entries (0.797083ms)
+✔ applying material remaps identity-derived mastery and preserves removed words with Undo (2.531584ms)
+✔ recognition accepts only known or unknown and keeps insights folded for both (0.563208ms)
+✔ unknown cards return twice in the same round without extra scoring or endless scheduling (0.529583ms)
+✔ a one-word unknown deck drains its two practices in bounded steps (0.337708ms)
+✔ two correct results in distinct rounds rest exactly one full round (0.441459ms)
+✔ a successful return rests again and a failure releases only that mode (0.156584ms)
+✔ every due card returns without a proportional cap (21.697ms)
+✔ new queues avoid the last card when an alternative exists (0.367708ms)
+✔ review navigation returns only unscored cards (0.110292ms)
+✔ usage examples keep one sentence per supplied usage (0.215125ms)
+✔ export keeps source order, unknown fields, resting cards, and every example (0.134875ms)
+✔ study completes its two practices before spelling and correction cannot overwrite first score (0.303125ms)
+✔ empty first spelling submission records a failure and reveals the retry state (0.151542ms)
+✔ pause preserves one spell queue, clears half input, and can resume after recognition (0.19425ms)
+✔ one-card and two-card all-resting states advance empty rounds with a bounded transition (1.70525ms)
+✔ removing and restoring the last card enters and leaves the explicit empty state (0.51325ms)
+✔ ordinary answers do not overwrite the one management undo slot (1.657958ms)
+✔ reviewing a scored word preserves the first unknown judgment in round statistics (1.977625ms)
+✔ removing the last practice ends the recognition round and Undo restores that practice (0.382708ms)
+✔ removing another recognition word retains the paused spelling card and first result (3.511791ms)
+✔ removing the last pending spelling card settles without asking a scored word again (1.667167ms)
+✔ graduation never discards an opted-in or paused spelling queue (1.677833ms)
+✔ mastery tracks first-answer streak, failures, fuzzy judgments, and measured time independently (16.336791ms)
+✔ study sorts weak, unseen, and steady words without overriding one-round rest (1.33325ms)
+✔ three independent recognition rounds graduate a word and restoration can be undone (22.474708ms)
+✔ MCQ draws three unique current-deck distractors, prioritizing the counterpart (10.120958ms)
+✔ MCQ rebuilds combinations and answer positions at each encounter (13.423583ms)
+✔ MCQ and scenario explanations exclude counterpart material absent from the question (5.489292ms)
+✔ small decks use available distinct options and cannot fabricate a one-word quiz (0.612334ms)
+✔ scenario hides every complete target occurrence and leaves inflected or unrelated substrings alone (13.15625ms)
+✔ word bank blanks the exact focus phrase and includes every current word plus old-wave extras (8.684083ms)
+✔ word bank can use counterpart extras, reports available count, and skips invalid focus (0.51625ms)
+✔ contrast uses a boundary scenario and a shuffled pair, including counterpart answers (2.889208ms)
+✔ contrast skips missing counterparts, absent scenarios, and invalid answer keys (3.675166ms)
+✔ current assets keep source fields and normalize removed IDs (10.48975ms)
+✔ v1 assets migrate to an undated legacy wave without changing removed IDs (3.143208ms)
+✔ current storage is preferred and does not restore learning queues (2.569375ms)
+✔ legacy storage contributes only the deck and removed IDs (10.30775ms)
+✔ damaged current storage reports a warning and does not fall through to legacy (0.44725ms)
+✔ a rejected write is returned without throwing (0.506292ms)
+✔ valid assets write only the new versioned key (1.494584ms)
+✔ missing storage has safe read and write results (1.21925ms)
+✔ mastery storage retains only four validated numbers and round-trips independently of queues (6.951584ms)
+✔ damaged or denied mastery storage remains usable and reports persistence failures (1.351042ms)
+✔ JSON import accepts supported wrappers and preserves modern and custom fields (8.82275ms)
+✔ compact JSON arrays are not mistaken for Markdown terms (1.06325ms)
+✔ Markdown import reads metadata and three ordered Sentence/Focus pairs (1.277417ms)
+✔ CSV import supports aliases, quoted newlines, numbered examples, and custom columns (0.966875ms)
+✔ normalization supports legacy sentence aliases and safely ignores invalid cards (0.982708ms)
+✔ normalization accepts string examples and preserves every imported example (0.678625ms)
+✔ invalid and empty input fails with controlled errors (5.577041ms)
+✔ readImportFile keeps plain-text handling and rejects legacy .doc files (0.623167ms)
+✔ Markdown export emits all modern examples and can be parsed again (2.122084ms)
+✔ plain one-word-per-line imports and AI material survives JSON and Markdown normalization (3.016583ms)
+✔ teacher-style plain lists accept Chinese pairs, numbering, POS, phonetics, and phrases (3.6815ms)
+✔ tab, pipe, headerless CSV, and chip-style rows stay aligned (4.777625ms)
+✔ split lines, Chinese-first pairs, and document headings still import the words (1.559291ms)
+✔ unrecognized prose still fails with a concrete example (0.42525ms)
+✔ AI pipe rows keep a multiword English definition in meaning, not examples (1.093791ms)
+✔ legacy entries with a lone lowercase definition example are repaired on load (0.676084ms)
+✔ needsFillMaterial lists only entries missing practice-ready material (3.769417ms)
+✔ import, fill and revision prompts share the schema and example guidance (0.710875ms)
+✔ revision prompt returns the original reply, exact issue, and unchanged output rules (0.140292ms)
+✔ JSON reply fills practice fields and never overwrites supplied meanings (4.47225ms)
+✔ JSON import preserves all supplied rich fields (1.272ms)
+✔ legacy blocks and truncated JSON are rejected atomically (4.833417ms)
+✔ complete JSON batches can fill a subset, unmatched terms do not change entries (1.730458ms)
+✔ invalid practice semantics do not become usable quiz material (0.617333ms)
+✔ matching worksheets are detected instead of being previewed as words (1.805458ms)
+✔ fixed JSON template and normalized export round-trip without losing data (7.767458ms)
+✔ rejects guessing, wrappers, truncated arrays and partial valid results (1.494458ms)
+✔ a single outer code block is unwrapped before parsing (1.113042ms)
+✔ validates canonical fields, types, meanings and exact example focus (1.603917ms)
+✔ adding a named wave retains old assets and gives duplicate terms independent stable IDs (8.504791ms)
+✔ cold storage preserves words and semester revival restores graduates while respecting removals (1.227583ms)
+✔ recognition and MCQ pools exclude cold waves (3.619542ms)
+✔ legacy wave dates remain unknown and new waves record their creation time (0.404417ms)
+✔ new waves start with recognition even when examples could support a scenario practice (0.677125ms)
+ℹ tests 100
+ℹ suites 0
+ℹ pass 100
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 889.428416
+
+> vocab2@0.0.0 test:ui
+> vitest run
+
+
+ RUN  v3.2.7 /Users/mac/Documents/deepseek-harness/default-workspace/flashvocab
+
+ ✓ src/App.test.jsx (79 tests) 5883ms
+   ✓ FlashVocab 3.0 > DeepSeek filling failures and cancellation keep the active wave and learning scene  343ms
+   ✓ FlashVocab 3.0 > adding a second wave retains old words and allows switching or full review  314ms
+
+ Test Files  1 passed (1)
+      Tests  79 passed (79)
+   Start at  18:53:28
+   Duration  7.53s (transform 343ms, setup 172ms, collect 451ms, tests 5.88s, environment 529ms, prepare 121ms)
+
+
+> vocab2@0.0.0 build
+> vite build
+
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 44 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   6.54 kB │ gzip:  2.18 kB
+dist/assets/index--K7v9N77.css   35.75 kB │ gzip:  8.02 kB
+dist/assets/index-BnJNlSEg.js   272.08 kB │ gzip: 92.54 kB
+
+✓ built in 193ms

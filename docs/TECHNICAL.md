@@ -38,6 +38,7 @@ src/
   questionBuilder.js      四种练习题的构建与选项洗牌
   aiPreparation.js        可选 DeepSeek 进阶补全（六词一批）
   memorySketch.js         记忆图数据结构校验（保留能力，认词页不渲染）
+  smoothButtonCorners.js  矩形按钮的圆角遮罩
   components/
     ImportView.jsx        三步向导、识别预览、AI 补全、worksheet 救援
     StudyView.jsx         认词
@@ -300,4 +301,4 @@ npm run check       以上四步串联，交付门槛
 
 ### 按钮圆角
 
-已有圆角的矩形按钮和按钮式选项在 `index.css` 统一设置 `corner-shape: squircle`，用连续曲率呈现 iOS 风格圆角；保留原有 `border-radius` 作为不支持该属性浏览器的回退。圆形图标按钮、胶囊开关、输入框和普通信息卡片不使用该规则。
+矩形按钮和按钮式选项按原有 `border-radius` 应用 [Figma 的 60% Corner smoothing](https://www.figma.com/blog/desperately-seeking-squircles/)。`smoothButtonCorners.js` 按按钮尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，`index.css` 用它绘制填充和描边，保留原生焦点轮廓。控件过短时按 Figma 的做法降低平滑度以容纳圆角。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。

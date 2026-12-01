@@ -11,6 +11,7 @@ import { EmptyView, MasteredView, PauseView, SummaryView } from "./components/St
 import { isGraduated } from "./mastery.js";
 import { getEntryWaveId } from "./waveModel.js";
 import { cloneDeck } from "./data/baseDeck.js";
+import { observeSmoothButtonCorners } from "./smoothButtonCorners.js";
 import { useAppKeyboard } from "./hooks/useAppKeyboard.js";
 import { usePronunciation } from "./hooks/usePronunciation.js";
 import { useQuietChrome } from "./hooks/useQuietChrome.js";
@@ -48,6 +49,8 @@ const downloadText = (content, type, filename) => {
 const commitLearningTransition = (_previous, next) => next;
 
 export default function App() {
+  const shellRef = useRef(null);
+  useEffect(() => observeSmoothButtonCorners(shellRef.current), []);
   const [loaded] = useState(() => {
     const assets = readDeckAssets();
     const mastery = readMastery();
@@ -354,6 +357,7 @@ export default function App() {
 
   return (
     <div
+      ref={shellRef}
       className={`app-shell${studying ? " is-studying" : ""}${quiet ? " is-quiet" : ""}`}
       onClick={releasePointerFocus}
     >

@@ -1,0 +1,609 @@
+{
+  "chrome": "158.0.8127.38",
+  "errors": [],
+  "measurements": {
+    "import-1280": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "复制提示词",
+          "className": "secondary-action",
+          "radius": 12,
+          "height": 40,
+          "width": 110,
+          "fill": "rgba(255, 255, 255, 0.38)",
+          "stroke": "rgb(185, 198, 194)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "粘贴",
+          "className": "",
+          "radius": 8,
+          "height": 40,
+          "width": 163,
+          "fill": "rgb(255, 253, 248)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "文件",
+          "className": "",
+          "radius": 8,
+          "height": 40,
+          "width": 163,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "识别词表",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 46,
+          "width": 98,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "study-1280": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 88,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 56,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 48,
+          "width": 700,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "settings-1280": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 88,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 56,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 48,
+          "width": 700,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "只认词",
+          "className": "setting-choice",
+          "radius": 13,
+          "height": 50,
+          "width": 414,
+          "fill": "rgba(255, 255, 255, 0.34)",
+          "stroke": "rgb(217, 210, 197)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "认词+拼错词",
+          "className": "setting-choice is-selected",
+          "radius": 13,
+          "height": 50,
+          "width": 414,
+          "fill": "rgb(220, 235, 230)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "认词+拼全部",
+          "className": "setting-choice",
+          "radius": 13,
+          "height": 50,
+          "width": 414,
+          "fill": "rgba(255, 255, 255, 0.34)",
+          "stroke": "rgb(217, 210, 197)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "跟随系统",
+          "className": "",
+          "radius": 8,
+          "height": 38,
+          "width": 130.65625,
+          "fill": "rgb(255, 253, 248)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "浅色",
+          "className": "",
+          "radius": 8,
+          "height": 38,
+          "width": 130.671875,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "深色",
+          "className": "",
+          "radius": 8,
+          "height": 38,
+          "width": 130.671875,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "practice-1280": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 88,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 56,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "Elusive1",
+          "className": "choice-action",
+          "radius": 12,
+          "height": 46,
+          "width": 225.328125,
+          "fill": "rgba(255, 255, 255, 0.38)",
+          "stroke": "rgb(174, 185, 181)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "Impulse正确2",
+          "className": "choice-action is-correct",
+          "radius": 12,
+          "height": 46,
+          "width": 225.328125,
+          "fill": "rgb(220, 235, 230)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "Devise3",
+          "className": "choice-action",
+          "radius": 12,
+          "height": 46,
+          "width": 225.328125,
+          "fill": "rgba(255, 255, 255, 0.38)",
+          "stroke": "rgb(174, 185, 181)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "Complicity4",
+          "className": "choice-action",
+          "radius": 12,
+          "height": 46,
+          "width": 225.328125,
+          "fill": "rgba(255, 255, 255, 0.38)",
+          "stroke": "rgb(174, 185, 181)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "不知道已选5",
+          "className": "choice-action is-incorrect",
+          "radius": 12,
+          "height": 46,
+          "width": 225.328125,
+          "fill": "rgba(244, 223, 217, 0.34)",
+          "stroke": "rgb(221, 177, 168)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一题N",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 49.59375,
+          "width": 122.375,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "import-file-390": {
+      "viewport": 390,
+      "contentWidth": 390,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "复制提示词",
+          "className": "secondary-action",
+          "radius": 12,
+          "height": 40,
+          "width": 110,
+          "fill": "rgba(255, 255, 255, 0.38)",
+          "stroke": "rgb(185, 198, 194)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "粘贴",
+          "className": "",
+          "radius": 8,
+          "height": 40,
+          "width": 174,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "文件",
+          "className": "",
+          "radius": 8,
+          "height": 40,
+          "width": 174,
+          "fill": "rgb(255, 253, 248)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "拖入 .json 文件，或点击选择",
+          "className": "drop-card",
+          "radius": 18,
+          "height": 200,
+          "width": 362,
+          "fill": "rgba(255, 255, 255, 0.34)",
+          "stroke": "rgb(174, 185, 181)",
+          "hasDashedStroke": true
+        }
+      ]
+    },
+    "study-390": {
+      "viewport": 390,
+      "contentWidth": 390,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 80,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 48,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 36,
+          "width": 36,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 36,
+          "width": 36,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 48,
+          "width": 362,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "study-280": {
+      "viewport": 280,
+      "contentWidth": 280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 80,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 48,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 32,
+          "width": 32,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 32,
+          "width": 32,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 60,
+          "width": 264,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "study-zoom200": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": "2",
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 77,
+          "width": 176,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 77,
+          "width": 112,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 80,
+          "width": 80,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 80,
+          "width": 80,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 96,
+          "width": 1200,
+          "fill": "rgb(17, 125, 114)",
+          "stroke": "rgb(17, 125, 114)",
+          "hasDashedStroke": false
+        }
+      ]
+    },
+    "study-1280-dark-reduced": {
+      "viewport": 1280,
+      "contentWidth": 1280,
+      "zoom": null,
+      "targets": [
+        {
+          "text": "撤销示例",
+          "className": "header-button undo-button",
+          "radius": 10,
+          "height": 38,
+          "width": 88,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "词表",
+          "className": "header-button",
+          "radius": 10,
+          "height": 38,
+          "width": 56,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "设置",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "操作速查",
+          "className": "header-icon-button",
+          "radius": 10,
+          "height": 40,
+          "width": 40,
+          "fill": "rgba(0, 0, 0, 0)",
+          "stroke": "rgba(0, 0, 0, 0)",
+          "hasDashedStroke": false
+        },
+        {
+          "text": "下一个Q",
+          "className": "primary-action",
+          "radius": 12,
+          "height": 48,
+          "width": 700,
+          "fill": "rgb(88, 184, 170)",
+          "stroke": "rgb(88, 184, 170)",
+          "hasDashedStroke": false
+        }
+      ]
+    }
+  }
+}
