@@ -1368,9 +1368,9 @@ describe("FlashVocab 3.0", () => {
     saveAssets([alpha, beta]);
     render(<App />);
     press("q", "KeyQ");
-    const advanceKeys = [...document.querySelectorAll(".study-actions button kbd")].map(
-      (element) => element.textContent,
-    );
+    const advanceKeys = [
+      ...document.querySelectorAll(".study-actions button kbd"),
+    ].map((element) => element.textContent);
     expect(advanceKeys).toEqual(["Q", "E"]);
     press("n", "KeyN");
     press("m", "KeyM");

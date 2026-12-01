@@ -20,7 +20,7 @@
 
 - `npm run check`：100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全部通过，见 [check.log](check.log)。
 - 答案页键位为「下一个 Q」「忘记了 E」；按 `N` / `M` 不推进，仍停在答案页；再按 `Q` 前进到下一词。
-- 按 `E` 展开答案后再按 `E` 以同一个「不认识」前进，mismakes 只 +1（第一次判断计一次，不重复计分，也不重复排加练）。
+- 按 `E` 展开答案后再按 `E` 以同一个「不认识」前进，`mistakes` 只 +1（第一次判断计一次，不重复计分，也不重复排加练）。
 - 390px 答案页 `scrollWidth === clientWidth`（无横向溢出），按钮文字与桌面一致；深色模式可读。
 - 浏览器控制台无报错。数值见 [measurements.json](measurements.json)。
 
