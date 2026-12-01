@@ -91,7 +91,9 @@ const MATERIAL_RULES = `要求：
 - term 保持原样；meaningZh 为中文释义，meaning 为简短英文释义，pos 为词性，wordOrigin 为可靠中文词源，不确定留空。
 - relatedWord 只写一个对应词及中文区别。contrastScenarios.answer 只能是 term 或 relatedWord 的英文词，不得引入第三个答案词。
 - examples 提供两组例句。sentence 和 focus 必须原样包含 term 的精确字符串；focus 是包含该字符串的连续重点。
-- 不得只用过去式、过去分词、现在分词或第三人称单数替代 term：term 为 Boo 就写 Fans boo...，不要 booed；term 为 Have a blast 就写 We have a blast...，不要 had a blast。即使目标词常以变形出现，也要改写成包含 term 原形的自然句子，不能牺牲语法；term 为 Enamor 可写 Her kindness and beauty enamor everyone she meets.
+- 两条例句都按词表给出的词义写，每句讲一件具体的事。除目标词外，尽量用 A2 左右的日常高频词。可以用 because、when、if 等带一个简单从句，避开生僻搭配、其他习语和多层从句。
+- 写完后遮住目标词再读一遍：读者能看懂发生了什么，并从哪个动作、原因或结果推断出目标词的意思？如果只能靠固定搭配猜词，就在句里补一个这样的线索。
+- 保留目标词原形，按需要换主语或用情态动词，让语法自然。Boo 可写 Fans boo when a player hits someone on purpose.（不要写 booed）；Have a blast 可写 We have a blast at the party and laugh all night.（不要写 had a blast）；Enamor 可写 Her songs enamor the children, who ask to hear them again.
 - miniScenario 是适用目标词的英文情景；contrastScenarios 每项包含 scenario、answer、explanation，提供对应词的辨析情景。情景不出现答案词。
 - 不要漏词或新增词条；保留原有词义和资料。分批时每批也必须是完整 JSON 数组。`;
 

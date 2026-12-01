@@ -32,6 +32,9 @@ test("DeepSeek preparation batches six words, preserves source fields, and keeps
   assert.equal(calls[0][0], DEEPSEEK_ENDPOINT);
   assert.equal(calls[0][1].headers.Authorization, "Bearer test-only-secret");
   assert.equal(calls[0][1].body.includes("must stay local"), false);
+  const systemPrompt = JSON.parse(calls[0][1].body).messages.find(({ role }) => role === "system").content;
+  assert.match(systemPrompt, /common A2 words/);
+  assert.match(systemPrompt, /target blanked out/);
   assert.deepEqual(progress, [0, 6, 7]);
   assert.equal(result.preparedCount, 7);
   assert.equal(result.deck[0].custom, "must stay local");

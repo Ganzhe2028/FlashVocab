@@ -45,4 +45,4 @@ export const parseJsonDeck = (rawText) => {
   return deck;
 };
 
-export const JSON_TEMPLATE = [{ term: "vacant", pos: "adj.", meaningZh: "空的", meaning: "empty; not occupied", syllables: "va·cant", respell: "[VAY-kunt]", wordOrigin: "", relatedWord: "occupied — 已被占用", examples: [{ sentence: "The bus has a vacant seat.", focus: "vacant seat" }], miniScenario: "A passenger finds a seat with nobody sitting on it.", contrastScenarios: [{ scenario: "Someone is already sitting in the chair.", answer: "occupied", explanation: "已被占用。" }] }];
+export const JSON_TEMPLATE = [{ term: "vacant", pos: "adj.", meaningZh: "空的", meaning: "empty; not occupied", syllables: "va·cant", respell: "[VAY-kunt]", wordOrigin: "", relatedWord: "occupied — 已被占用", examples: [{ sentence: "I took the only vacant seat because all the others were full.", focus: "vacant seat" }, { sentence: "The house next door is vacant now because the family moved out.", focus: "is vacant" }], miniScenario: "A passenger finds a seat with nobody sitting on it.", contrastScenarios: [{ scenario: "Someone is already sitting in the chair.", answer: "occupied", explanation: "已被占用。" }] }];
