@@ -17,7 +17,7 @@ import InfoTip from "./InfoTip.jsx";
 const EMPTY_ENTRIES = [];
 
 const STEPS = [
-  ["input", "放入"],
+  ["input", "导入"],
   ["preview", "核对"],
   ["start", "开始"],
 ];
@@ -30,16 +30,16 @@ const FileIcon = () => (
 );
 
 const learnerError = (error) => {
-  const message = error?.message || "没有看懂这份内容。";
-  const prefix = message.match(/^第 \d+ 个词条(?:（[^）]+）)?/)?.[0] ?? "";
-  if (message.includes("只支持 .json")) return "这个文件还不能直接读取。先把原文件和上面的提示词一起发给 AI。";
-  if (message.includes("JSON 格式不正确")) return "内容没有完整识别。可能多了说明文字或逗号，也可能是 AI 回复被截断。";
-  if (message.includes("非空 JSON 数组")) return "没有认出词表，请让 AI 按提示重新整理。";
-  if (message.includes("缺少单词")) return `${prefix}缺少单词。`;
-  if (message.includes("至少填写一个词义")) return `${prefix}还缺词义，中文或英文至少补一种。`;
-  if (message.includes("字段名")) return `${prefix}的栏目名和模板不一致。`;
-  if (message.includes("focus") || message.includes("sentence")) return `${prefix}的例句或重点没有对应好。`;
-  if (message.includes("匹配到这些词")) return "回复里没有这些单词，请让 AI 保留原词后重发。";
+  const message = error?.message || "无法识别这份内容。";
+  const prefix = message.match(/^第 \d+ 个词(?:（[^）]+）)?/)?.[0] ?? "";
+  if (message.includes("只支持 .json")) return "暂不支持直接读取，请先发给 AI 整理。";
+  if (message.includes("JSON 格式有误")) return "格式未识别：可能多了说明文字，或 AI 未输出完整。";
+  if (message.includes("非空 JSON 数组")) return "未识别到词表，请让 AI 按提示词重新整理。";
+  if (message.includes("缺少非空字符串 term")) return `${prefix}缺少单词。`;
+  if (message.includes("meaning 和 meaningZh 至少填写一个")) return `${prefix}缺少释义（中文或英文至少填一种）。`;
+  if (message.includes("字段名")) return `${prefix}字段名与模板不符。`;
+  if (message.includes("focus") || message.includes("sentence")) return `${prefix}的例句与重点不匹配。`;
+  if (message.includes("未匹配到当前单词")) return "回复未匹配到当前单词，请让 AI 保留原词重发。";
   return message.replace(/JSON/g, "词表");
 };
 
@@ -49,9 +49,9 @@ function RevisionAssist({ reply, issue }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
-      setNotice("已复制，发给 AI 后把新回复贴回来。");
+      setNotice("已复制，发给 AI 后粘贴新回复。");
     } catch {
-      setNotice("复制失败，请展开手动复制。");
+      setNotice("复制失败，请展开「查看重改提示词」手动复制。");
     }
   };
   return (
@@ -59,8 +59,8 @@ function RevisionAssist({ reply, issue }) {
       <button type="button" className="secondary-action" onClick={copy}>复制给 AI 重改</button>
       {notice ? <span className="fill-note" role="status">{notice}</span> : null}
       <details className="fill-prompt-details">
-        <summary>看看要复制的话</summary>
-        <textarea className="fill-prompt" readOnly rows="6" value={prompt} onFocus={(event) => event.target.select()} aria-label="给 AI 的重改请求" />
+        <summary>查看重改提示词</summary>
+        <textarea className="fill-prompt" readOnly rows="6" value={prompt} onFocus={(event) => event.target.select()} aria-label="重改提示词" />
       </details>
     </div>
   );
@@ -118,7 +118,7 @@ export default function ImportView({
     try {
       const parsed = { entries: parseJsonDeck(text), format: "json", skipped: [] };
       const normalized = normalizeDeck(parsed.entries);
-      if (!normalized.length) throw new Error("没有认出可用的单词，请检查词表内容。");
+      if (!normalized.length) throw new Error("未识别到有效单词，请检查内容。");
       setDraft({
         ...parsed,
         entries: normalized,
@@ -177,7 +177,7 @@ export default function ImportView({
   };
 
   const openFailedFileAssist = () => {
-    setDraft({ entries: [], skipped: [], worksheetLike: true, sourceName: failedFile || "待转换的材料" });
+    setDraft({ entries: [], skipped: [], worksheetLike: true, sourceName: failedFile || "待整理文件" });
     setError("");
     setErrorDetail("");
     setAssistReply("");
@@ -195,7 +195,7 @@ export default function ImportView({
     try {
       await onImport(entries);
     } catch (importError) {
-      setError(importError?.message || "导入失败，原词表没有变化。");
+      setError(importError?.message || "导入失败，请重试。");
       setBusy(false);
     }
   };
@@ -203,18 +203,18 @@ export default function ImportView({
   const copyFillPrompt = async () => {
     try {
       await navigator.clipboard.writeText(buildFillPrompt(entries));
-      setCopyNotice("已复制。发给 AI 后，把回复贴到下面。");
+      setCopyNotice("已复制，发给 AI 后把回复粘贴到下面。");
     } catch {
-      setCopyNotice("复制失败，请展开「看看这段话」手动复制。");
+      setCopyNotice("复制失败，请展开「查看补全提示词」手动复制。");
     }
   };
 
   const copyWorksheetPrompt = async () => {
     try {
       await navigator.clipboard.writeText(buildWorksheetPrompt());
-      setAssistCopyNotice("已复制。把它和你的词表一起发给 DeepSeek 或 ChatGPT。");
+      setAssistCopyNotice("已复制，和生词表一起发给 DeepSeek 或 ChatGPT。");
     } catch {
-      setAssistCopyNotice("复制失败，请展开提示词手动复制。");
+      setAssistCopyNotice("复制失败，请展开「查看提示词」手动复制。");
     }
   };
 
@@ -222,12 +222,12 @@ export default function ImportView({
     setAssistError("");
     setAssistErrorDetail("");
     if (!assistReply.trim()) {
-      setAssistError("先把 AI 的回复粘贴进来。");
+      setAssistError("请先粘贴 AI 回复。");
       return;
     }
     try {
       const normalized = normalizeDeck(parseMaterialReply(assistReply));
-      if (!normalized.length) throw new Error("没有在回复里找到词表。请让 AI 按提示里的格式重新输出。");
+      if (!normalized.length) throw new Error("未识别到词表，请让 AI 按格式重新输出。");
       setDraft({
         entries: normalized,
         skipped: [],
@@ -236,10 +236,10 @@ export default function ImportView({
       });
       setAssistReply("");
       setAssistCopyNotice("");
-      setFillNotice(`AI 整理了 ${normalized.length} 个词的资料，请核对。`);
+      setFillNotice(`已整理 ${normalized.length} 个词，请核对。`);
     } catch (replacementError) {
       setAssistError(learnerError(replacementError));
-      setAssistErrorDetail(replacementError?.message || "没看懂这份回复。");
+      setAssistErrorDetail(replacementError?.message || "无法识别这份回复。");
     }
   };
 
@@ -247,24 +247,24 @@ export default function ImportView({
     setFillError("");
     setFillErrorDetail("");
     if (!fillReply.trim()) {
-      setFillError("先把 AI 的回复粘贴进来。");
+      setFillError("请先粘贴 AI 回复。");
       return;
     }
     try {
       const result = mergeFilledEntries(entries, fillReply);
-      if (!result.filled) throw new Error("回复里没有匹配到这些词。请确认 AI 保留了原来的单词。");
+      if (!result.filled) throw new Error("回复未匹配到当前单词，请确认 AI 保留了原词。");
       setDraft((previous) => ({ ...previous, entries: result.entries }));
       setFillReply("");
       setCopyNotice("");
       if (result.remaining) {
-        setFillNotice(`补全了 ${result.filled} 个词；还有 ${result.remaining} 个词没补完，可以再复制一次。`);
+        setFillNotice(`已补全 ${result.filled} 个词，还差 ${result.remaining} 个，可再复制一次。`);
       } else {
         setFillOpen(false);
-        setFillNotice(`补全了 ${result.filled} 个词的资料，专项练习可以用了。`);
+        setFillNotice(`已补全 ${result.filled} 个词，小练习已可用。`);
       }
     } catch (mergeError) {
       setFillError(learnerError(mergeError));
-      setFillErrorDetail(mergeError?.message || "没看懂这份回复。");
+      setFillErrorDetail(mergeError?.message || "无法识别这份回复。");
     }
   };
 
@@ -278,7 +278,7 @@ export default function ImportView({
             aria-current={index === activeStep ? "step" : undefined}
           >
             <span className="import-step-number" aria-hidden="true">{index < activeStep ? "✓" : index + 1}</span>
-            <span className="sr-only">{index < activeStep ? "已完成：" : index === activeStep ? "当前步骤：" : "后续步骤："}</span>
+            <span className="sr-only">{index < activeStep ? "已完成：" : index === activeStep ? "当前：" : "未开始："}</span>
             <span>{label}</span>
           </li>
         ))}
@@ -288,11 +288,11 @@ export default function ImportView({
         draft?.worksheetLike ? (
           <div className="import-step-body">
             <button type="button" className="text-button import-back" onClick={backToInput}>← 换一份</button>
-            <h1 id="import-title" ref={headingRef} tabIndex="-1">先让 AI 整理这份词表。</h1>
+            <h1 id="import-title" ref={headingRef} tabIndex="-1">先用 AI 整理词表</h1>
             <p className="import-summary">
               {entries.length
                 ? "单词和释义分开放，闪词猜不出谁配谁，需要 AI 先整理好。"
-                : "把原文件或文字和提示词一起发给 AI，再把生成内容贴回来。"}
+                : "把原词表和提示词一起发给 AI，再把回复粘贴回来。"}
             </p>
             {draft.sourceName ? <p className="assist-source">{draft.sourceName}</p> : null}
 
@@ -300,23 +300,23 @@ export default function ImportView({
               <div className="fill-step fill-step-action">
                 <span>1</span>
                 <div className="fill-actions">
-                  <button type="button" className="secondary-action" onClick={copyWorksheetPrompt}>复制给 AI 的话</button>
+                  <button type="button" className="secondary-action" onClick={copyWorksheetPrompt}>复制提示词</button>
                   {assistCopyNotice ? <span className="fill-note" role="status">{assistCopyNotice}</span> : null}
                 </div>
               </div>
               <details className="fill-prompt-details">
-                <summary>看看这段话</summary>
+                <summary>查看提示词</summary>
                 <textarea className="fill-prompt" readOnly rows="10" value={buildWorksheetPrompt()} onFocus={(event) => event.target.select()} aria-label="整理提示词" />
               </details>
-              <p className="fill-step"><span>2</span>打开 <a className="text-button" href="https://chat.deepseek.com/" target="_blank" rel="noreferrer">DeepSeek</a>，上传这份原文件，再把刚复制的话发过去。</p>
-              <p className="fill-step"><span>3</span>把 AI 生成的内容粘贴回来。</p>
+              <p className="fill-step"><span>2</span>打开 <a className="text-button" href="https://chat.deepseek.com/" target="_blank" rel="noreferrer">DeepSeek</a>，上传原文件并发送提示词。</p>
+              <p className="fill-step"><span>3</span>把 AI 的回复粘贴到下面。</p>
               <textarea
                 className="fill-reply"
                 rows="6"
                 value={assistReply}
                 onChange={(event) => setAssistReply(event.target.value)}
-                placeholder="把 AI 生成的内容粘贴到这里"
-                aria-label="AI 词表回复"
+                placeholder="在此粘贴 AI 回复"
+                aria-label="AI 回复"
               />
               {assistError ? <p className="inline-error" role="alert">{assistError}</p> : null}
               {assistErrorDetail ? <RevisionAssist reply={assistReply} issue={assistErrorDetail} /> : null}
@@ -326,21 +326,21 @@ export default function ImportView({
         ) : (
         <div className="import-step-body">
           <button type="button" className="text-button import-back" onClick={backToInput}>← 换一份</button>
-          <h1 id="import-title" ref={headingRef} tabIndex="-1">这些词对吗？</h1>
+          <h1 id="import-title" ref={headingRef} tabIndex="-1">核对词表</h1>
           <p className="import-summary">
-            <strong>{entries.length} 个词</strong>
+            <strong>共 {entries.length} 个词</strong>
             <span> · {withZh} 个有中文释义</span>
           </p>
 
           {missingMaterial.length ? (
             <div className="missing-inline">
-              <span>{missingMaterial.length} 个词还没补全资料</span>
+              <span>{missingMaterial.length} 个词缺少部分资料（可跳过）</span>
               <button
                 type="button"
                 className="text-button"
                 onClick={() => { setFillOpen(true); setFillNotice(""); setCopyNotice(""); }}
               >
-                让 AI 帮忙补全
+                用 AI 补全
               </button>
             </div>
           ) : null}
@@ -349,15 +349,15 @@ export default function ImportView({
           {fillOpen ? (
             <section className="fill-panel" aria-labelledby="fill-panel-title">
               <div className="fill-heading-row">
-                <h2 id="fill-panel-title">让 AI 帮忙补全</h2>
+                <h2 id="fill-panel-title">用 AI 补全</h2>
                 <button type="button" className="text-button" onClick={() => { setFillOpen(false); setCopyNotice(""); }}>收起</button>
               </div>
               <div className="fill-actions">
-                <button type="button" className="secondary-action" onClick={copyFillPrompt}>复制给 AI 的话</button>
+                <button type="button" className="secondary-action" onClick={copyFillPrompt}>复制提示词</button>
                 {copyNotice ? <span className="fill-note" role="status">{copyNotice}</span> : null}
               </div>
               <details className="fill-prompt-details">
-                <summary>看看这段话</summary>
+                <summary>查看补全提示词</summary>
                 <textarea className="fill-prompt" readOnly rows="10" value={buildFillPrompt(entries)} onFocus={(event) => event.target.select()} aria-label="补全提示词" />
               </details>
               <textarea
@@ -365,12 +365,12 @@ export default function ImportView({
                 rows="7"
                 value={fillReply}
                 onChange={(event) => setFillReply(event.target.value)}
-                placeholder="把 AI 生成的内容粘贴到这里"
+                placeholder="在此粘贴 AI 回复"
                 aria-label="AI 回复"
               />
               {fillError ? <p className="inline-error" role="alert">{fillError}</p> : null}
               {fillErrorDetail ? <RevisionAssist reply={fillReply} issue={fillErrorDetail} /> : null}
-              <button type="button" className="primary-action" onClick={applyFill}>识别并补全</button>
+              <button type="button" className="primary-action" onClick={applyFill}>应用补全</button>
             </section>
           ) : null}
 
@@ -388,7 +388,7 @@ export default function ImportView({
           </ul>
           {entries.length > 5 ? (
             <button type="button" className="text-button preview-more" onClick={() => setShowAll((value) => !value)}>
-              {showAll ? "收起" : `展开全部 ${entries.length} 个`}
+              {showAll ? "收起" : `展开全部（${entries.length}）`}
             </button>
           ) : null}
 
@@ -409,24 +409,24 @@ export default function ImportView({
           {error ? <p className="inline-error" role="alert">{error}</p> : null}
 
           <button type="button" className="primary-action import-start" disabled={busy} onClick={startImport}>
-            {busy ? "正在加入…" : `开始练这 ${entries.length} 个词`}
+            {busy ? "正在加入…" : `开始背这 ${entries.length} 个词`}
           </button>
         </div>
         )
       ) : (
         <div className="import-step-body">
-          {canContinue ? <button type="button" className="text-button import-back" onClick={onContinue}>← 继续学习</button> : null}
+          {canContinue ? <button type="button" className="text-button import-back" onClick={onContinue}>← 返回学习</button> : null}
           <div className="import-title-row">
-            <h1 id="import-title" ref={headingRef} tabIndex="-1">{hasWaves ? "再加一组词。" : "单词表在哪？"}</h1>
-            <InfoTip label="数据存放说明">词表和进度只保存在这台设备，不会上传。</InfoTip>
+            <h1 id="import-title" ref={headingRef} tabIndex="-1">{hasWaves ? "添加新词表" : "导入你的词表"}</h1>
+            <InfoTip label="数据说明">词表和进度仅保存在本机，不会上传。</InfoTip>
           </div>
 
           <details className="conversion-guide" open={conversionOpen} onToggle={(event) => setConversionOpen(event.currentTarget.open)}>
             <summary>用 AI 整理词表</summary>
             <div className="conversion-body">
-              <p className="fill-step"><span>1</span>复制这段话，和你的 Word 词表一起发给 AI。</p>
+              <p className="fill-step"><span>1</span>复制这份提示词，和你的生词表一起发给 AI。</p>
               <div className="fill-actions">
-                <button type="button" className="secondary-action" onClick={copyWorksheetPrompt}>复制给 AI 的话</button>
+                <button type="button" className="secondary-action" onClick={copyWorksheetPrompt}>复制提示词</button>
                 <span className="conversion-links">
                   <a className="text-button" href="https://chat.deepseek.com/" target="_blank" rel="noreferrer">DeepSeek</a>
                   <a className="text-button" href="https://chatgpt.com/" target="_blank" rel="noreferrer">ChatGPT</a>
@@ -434,19 +434,19 @@ export default function ImportView({
                 {assistCopyNotice ? <span className="fill-note" role="status">{assistCopyNotice}</span> : null}
               </div>
               <details className="fill-prompt-details">
-                <summary>看看提示词</summary>
+                <summary>查看提示词</summary>
                 <textarea className="fill-prompt" readOnly rows="10" value={buildWorksheetPrompt()} onFocus={(event) => event.target.select()} aria-label="整理提示词" />
               </details>
-              <p className="fill-step"><span>2</span>把 AI 生成的内容复制回来，贴到下面。</p>
+              <p className="fill-step"><span>2</span>把 AI 的回复粘贴到下面。</p>
               {failedFile ? (
                 <button type="button" className="text-button import-ai-fallback" onClick={openFailedFileAssist}>
-                  也可以在这里粘贴 AI 回复
+                  改用粘贴 AI 回复
                 </button>
               ) : null}
             </div>
           </details>
 
-          <div className="source-tabs" role="group" aria-label="词表来源">
+          <div className="source-tabs" role="group" aria-label="导入方式">
             <button type="button" aria-pressed={sourceMode === "paste"} disabled={parsing} onClick={() => { setSourceMode("paste"); setError(""); setErrorDetail(""); setFailedFile(""); }}>
               粘贴
             </button>
@@ -474,7 +474,7 @@ export default function ImportView({
               onDrop={handleDrop}
             >
               <span className="drop-icon"><FileIcon /></span>
-              <strong>{parsing ? "正在识别…" : dragActive ? "松手，开始识别" : "把 AI 整理好的文件拖到这里，或点击选择"}</strong>
+              <strong>{parsing ? "正在识别…" : dragActive ? "松手开始识别" : "拖入 .json 文件，或点击选择"}</strong>
               <span className="sr-only" role="status">{parsing ? "正在识别文件" : ""}</span>
             </label>
           ) : (
@@ -483,22 +483,22 @@ export default function ImportView({
                 ref={pasteRef}
                 value={sourceText}
                 onChange={(event) => setSourceText(event.target.value)}
-                placeholder="把 AI 生成的内容粘贴到这里"
-                aria-label="单词表内容"
+                placeholder="在此粘贴 AI 回复"
+                aria-label="词表内容"
               />
               <button
                 type="button"
                 className="primary-action"
                 onClick={() => {
                   if (!sourceText.trim()) {
-                    setError("先把 AI 生成的内容粘贴到框里。");
+                    setError("请先粘贴 AI 回复。");
                     setErrorDetail("");
                     return;
                   }
                   acceptText(sourceText, "粘贴内容");
                 }}
               >
-                识别单词
+                识别词表
               </button>
             </div>
           )}
@@ -508,7 +508,7 @@ export default function ImportView({
 
           {!hasWaves ? (
             <button type="button" className="text-button import-sample" disabled={parsing} onClick={onSample}>
-              没有词表？用 24 个示例词试试
+              没有词表？试用 24 个示例词
             </button>
           ) : null}
         </div>

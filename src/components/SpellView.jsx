@@ -13,10 +13,10 @@ export default function SpellView({
   const hasError = result === "wrong" || result === "retrying";
   const canSubmit = finished || Boolean(value.trim()) || result === null;
   const submitLabel = result === null && !value.trim()
-    ? "不会拼，查看答案"
+    ? "看答案"
     : result === "wrong"
-      ? "重新拼写"
-      : "提交拼写";
+      ? "再提交"
+      : "提交";
 
   const handleKeyDown = (event) => {
     if (event.key === "Escape") {
@@ -56,16 +56,16 @@ export default function SpellView({
 
       <div id="spell-feedback" className="spell-feedback" aria-live="polite">
         {result === "wrong" ? (
-          <p className="feedback-error">没拼对：<strong>{item?.term}</strong>。再输入一次。</p>
+          <p className="feedback-error">正确答案：<strong>{item?.term}</strong>，再拼一次。</p>
         ) : null}
         {result === "retrying" ? (
-          <p className="feedback-error">再拼一次，首次结果保留。</p>
+          <p className="feedback-error">再拼一次。</p>
         ) : null}
         {result === "correct" ? (
           <p className="feedback-success">拼对了：<strong>{syllables}</strong></p>
         ) : null}
         {result === "corrected" ? (
-          <p className="feedback-success">已经改正：<strong>{syllables}</strong></p>
+          <p className="feedback-success">已拼对：<strong>{syllables}</strong></p>
         ) : null}
       </div>
 

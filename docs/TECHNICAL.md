@@ -42,8 +42,8 @@ src/
     ImportView.jsx        三步向导、识别预览、AI 补全、worksheet 救援
     StudyView.jsx         认词
     SpellView.jsx         拼写
-    QuestionView.jsx      专项练习
-    StatusView.jsx        结算页 / 毕业页
+    QuestionView.jsx      小练习
+    StatusView.jsx        结算页 / 已掌握页
     ManagePanel.jsx       词表 / 设置 / 帮助三段式面板
     InfoTip.jsx           统一的 info 图标 + 按需 tooltip
     AIPreparationControls.jsx
@@ -118,7 +118,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 - schema `1` 读入时迁移成无日期的 W1 波次，ID 与移出记录不变。
 - 当前键不存在时才回退读 legacy 键；两个键都不写回旧键。
 - 写入前都经过 `normalize*` 校验，损坏的数据整体丢弃并给出提示，不做部分修补。
-- 默认选中「刷词+拼写错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。
+- 默认选中「认词+拼错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。
 - 刷新页面会重置会话态（队列、当前卡、答案展开、拼写输入、偏好、Undo、API key），但保留上述三个键。
 
 ## 5. 学习算法
@@ -129,7 +129,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 1. 过滤：移出的词、认词模式下已毕业的词、`hidden && dueRound > round` 的词。
 2. 洗牌（可注入 `random` 以便测试）。
-3. 认词模式再按 `compareMastery` 稳定排序：**待巩固 → 未见 → 渐稳**，同档内按 streak、错误次数、上次见面时间。
+3. 认词模式再按 `compareMastery` 稳定排序：**不熟（weak）→ 未练（unseen）→ 渐熟（steady）**，同档内按 streak、错误次数、上次见面时间。
 4. 如果第一张恰好是上一队列结束时的词，优先换成同一优先级里的另一个词。
 
 ### 休整（rest）
@@ -141,15 +141,15 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 - 答错：`streak = 0`，清掉休整与 `dueRound`，只释放当前模式。
 - 同一轮内同一张卡重复出现不会重复计分（`lastScoredRound` 拦截）。
 
-加练（第一遍标「不认识」后本轮内的两次额外曝光）走另一条路径，**不计分、不影响休整**，所以刷两遍不会把词刷成「掌握」。加练次数显示在底部的「再练一遍」进度中。新导入或载入示例词后的第一张卡显示一次「先在心里想一想，再选认识或不认识。」；该提示由 `App` 内存状态控制，第一次选择后与新导入通知一起收起，不进 reducer 学习数据、不持久化，Undo 会清掉该提示。
+加练（第一遍标「不认识」后本轮内的两次额外曝光）走另一条路径，**不计分、不影响休整**，所以刷两遍不会把词刷成「掌握」。加练次数显示在底部的「再练一遍」进度中。新导入或载入示例词后的第一张卡显示一次「先想意思，再选认识或不认识。」；该提示由 `App` 内存状态控制，第一次选择后与新导入通知一起收起，不进 reducer 学习数据、不持久化，Undo 会清掉该提示。
 
-轮末结算只把首判结果显示为「认识 X · 不认识 Y」和可选拼写结果；掌握度默认给一句动态概况，四档原数字放在 `details` 中，计算不变。「换一组词」由 `App` 直接打开词表面板，不进入导入 reducer 分支，关闭面板仍回到原结算页。
+轮末结算只把首判结果显示为「认识 X · 不认识 Y」和可选拼写结果；掌握度默认给一句动态概况，四档原数字放在 `details` 中，界面标签为「不熟 / 未练 / 渐熟 / 已掌握」，计算不变。「切换词表」由 `App` 直接打开词表面板，不进入导入 reducer 分支，关闭面板仍回到原结算页。
 
 ### 掌握度与毕业
 
 `mastery.js`：
 
-- 只有认词首判和专项练习首答进掌握度，拼写和加练不进。
+- 只有认词首判和小练习首答进掌握度，拼写和加练不进。
 - `streak >= 3` 毕业（连续三次独立轮次/题组答对），毕业词从认词队列移除，可手动找回，找回会重置 streak 和休整。
 - 优先级函数 `masteryPriority()`：`weak(0) < unseen(1) < steady(2)`。
 
@@ -164,7 +164,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 - 未展开：`Q` 认识、`E` 不认识，两者都展开答案。
 - 已展开：`Q` 按当前判断继续下一词（`onAdvanceStudy()`）；`E` 以「不认识」继续（`onAdvanceStudy(false)`），即把认识改判成不认识并前进。由「不认识」展开的答案再按 `E` 仍以同一个「不认识」前进，`lastScoredRound` 与 `firstScore` 拦截保证只计一次、只排一次加练。
 - `N` / `M` 在认词页已移除（`N` 仍用于题组的「下一题」）；`←` 回看、`Delete` / `Backspace` 移出、`Esc` 暂停拼写不变。
-- 开启「认识的词直接前进」后 `Q` 直接推进，不出现答案页；`E` 仍是两步。
+- 开启「认识直接下一词」后 `Q` 直接推进，不出现答案页；`E` 仍是两步。
 
 `useAppKeyboard.js` 只判断 `revealed`，是否可推进由 `advanceStudy()` 和 reducer 自己校验；按键仍先走 `onLearningKey()` 再 dispatch，发音与脏标记隐藏保持同步。
 
@@ -176,7 +176,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 `deckImport.js` 保留历史文本/Office 工具和旧存储 normalization，不再供界面直接猜测导入格式。已有资产的兼容读取不变；旧数据中误作单个例句的英文定义仍会修复。非 JSON 材料可通过显式 AI 转换入口生成固定 JSON 后预览，不做 worksheet 猜测。
 
-导入第 1 步默认展开「用 AI 整理词表」，先给两步人话动作，再显示「粘贴 / 文件」选择器；粘贴占位只写「把 AI 生成的内容粘贴到这里」。复制 `buildWorksheetPrompt()`，把自己的词表文件或文字连同提示词发给 AI，再把返回内容贴回下方。隐私事实收进标题旁的 `InfoTip`。文件 input 始终挂载，点击「文件」在同一用户事件中调用 `fileRef.current.click()` 立即打开系统选择器；drop-card 保留拖放和重新选择，文案不要求学生理解 JSON，但文件限制不变。提示词同时覆盖文件与文字材料，不要求应用上传源文件，也不需要 API key。文件读取失败时仍保留页内粘贴 AI 回复的备用面板。
+导入第 1 步默认展开「用 AI 整理词表」，先给两步人话动作，再显示「粘贴 / 文件」选择器；粘贴占位只写「在此粘贴 AI 回复」。复制 `buildWorksheetPrompt()`，把自己的词表文件或文字连同提示词发给 AI，再把返回内容贴回下方。隐私事实收进标题旁的 `InfoTip`。文件 input 始终挂载，点击「文件」在同一用户事件中调用 `fileRef.current.click()` 立即打开系统选择器；drop-card 保留拖放和重新选择，文案不要求学生理解 JSON，但文件限制不变。提示词同时覆盖文件与文字材料，不要求应用上传源文件，也不需要 API key。文件读取失败时仍保留页内粘贴 AI 回复的备用面板。
 
 `ImportView` 的 `learnerError()` 只把原始校验错误映射成带词条位置的人话，不修改 `parseJsonDeck()`。主导入、补全和备用回复失败后，`RevisionAssist` 调 `buildRevisionPrompt(reply, issue)`，把上次回复、原始问题和同一套输出规则复制给 AI；剪贴板失败时可展开手动复制。核对页、认词和拼写统一显示「缺中文释义」「缺英文释义」。
 
@@ -210,7 +210,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 `src/aiPreparation.js`，与上一节互不依赖：
 
 - 端点 `https://api.deepseek.com/chat/completions`，默认模型 `deepseek-flash`，用户可改。
-- 只在「词表 → 用 DeepSeek 补全资料（进阶）」里出现，导入流程永远不会等它。
+- 只在「词表 → DeepSeek 自动补全（进阶）」里出现，导入流程永远不会等它。
 - 六词一批，请求记忆短句、记忆图结构化数据、干扰词、用法标签、短情景与双向辨析；返回按 JSON 严格校验（词条身份、长度、focus 例句、两个辨析答案）。
 - 新写的例句采用与导入相同的阅读难度和语境线索要求，已有可出题例句会保留。
 - API key 只存在 `App` 内存里，不进 deck state、不进导出、不进 localStorage，刷新即清空。
@@ -226,9 +226,9 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | `mcq` 看释义选词 | `miniScenario`，缺则 `meaning` / `meaningZh` | `term` | 对应词 → `distractors` → 当前词表随机，最多 3 个 |
 | `scenario` 看情景选词 | 例句里把目标词按整词替换成 `____`（不猜变形） | `term` | 同 `mcq` |
 | `bank` 填搭配 | 挖掉例句中的 `focus` 短语，遮住其余位置出现的目标词 | `term` | 当前词表全部不同词 + 至多 3 个旧表/对应/高混淆词 |
-| `contrast` 辨析近义词 | `miniScenario` / `contrastScenarios` 分界线情景 | 二选一 | 目标词与其对应词，位置每次洗牌 |
+| `contrast` 辨析易混词 | `miniScenario` / `contrastScenarios` 分界线情景 | 二选一 | 目标词与其对应词，位置每次洗牌 |
 
-材料不足时构造器返回 `null`，视图显示缺料原因和补全入口，而不是出一道坏题。看释义（mcq）的答后解析只含目标词的 `meaningZh` / `meaning`，看情景（scenario）显示完整原句加上述词义；两者都不追加未在题中出现的 `relatedWord`，对应词辨析只留给 contrast。选项每次进入重新洗牌；数字键 `1`–`9` 只映射前九项，其余走原生 Tab / 点击。看释义（mcq）和看情景（scenario）额外显示固定快捷键 5 的「我不知道」，即使只有两个词选项也用 5；普通词选项仍是 1–4。该选项不进组题/干扰词数组，以布尔 false 作为独立选择值，不会与字符串单词冲突。reducer 仅在这两类题接收它，按一次错误调用 recordMastery、清零连续正确次数并显示正确答案，N 正常继续；词库题的 5 仍选第五个词。作答后所有选项立即锁定，防止重复计分。
+材料不足时构造器返回 `null`，视图显示缺料原因和补全入口，而不是出一道坏题。看释义（mcq）的答后解析只含目标词的 `meaningZh` / `meaning`，看情景（scenario）显示完整原句加上述词义；两者都不追加未在题中出现的 `relatedWord`，对应词辨析只留给 contrast。选项每次进入重新洗牌；数字键 `1`–`9` 只映射前九项，其余走原生 Tab / 点击。看释义（mcq）和看情景（scenario）额外显示固定快捷键 5 的「不知道」，即使只有两个词选项也用 5；普通词选项仍是 1–4。该选项不进组题/干扰词数组，以布尔 false 作为独立选择值，不会与字符串单词冲突。reducer 仅在这两类题接收它，按一次错误调用 recordMastery、清零连续正确次数并显示正确答案，N 正常继续；词库题的 5 仍选第五个词。作答后所有选项立即锁定，防止重复计分。
 
 ## 10. 发音
 
@@ -252,7 +252,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 认词答案页改用 Q / E 后复核；新增「整卡只用 Q / E」与「E 只算一次不认识」回归，完整输出见 [检查日志](validation-2026-12-01-shortcuts/check.log)，说明见 [验证目录](validation-2026-12-01-shortcuts/)）。
+当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 第 3–15 节文案定稿后复核；完整输出见 [检查日志](validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](validation-2026-12-01-copy-final/)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
@@ -272,9 +272,9 @@ npm run check       以上四步串联，交付门槛
 
 静态 SEO 面由三部分组成：首页 `index.html` 的 head、`public/` 下的抓取文件、以及独立的 `/guide/` 说明页。
 
-- **首页 head**：`title` 用「闪词 FlashVocab｜把单词表丢进来，三分钟开始背单词」，`description` 说清场景和「只保存在本机」；`canonical` 固定 `https://bdc.isaacbao.cn/`；`robots` 为 `index, follow` 并放开大图预览；OG/Twitter 共用 `/og.png`。JSON-LD 用 `@graph` 声明 `WebSite`、`Organization`、`WebApplication`，`@id` 分别是 `https://bdc.isaacbao.cn/#website`、`#publisher`、`#app`，改结构时保持这些锚点稳定，别让实体引用断掉。
-- **抓取文件**：`robots.txt` 允许全部抓取并声明 sitemap；`sitemap.xml` 只列首页与 `/guide/`。改动首页或说明页内容后同步 bump `lastmod`（当前 2026-11-03），不要加不存在或有重定向的 URL。
-- **`/guide/` 说明页**：纯静态 HTML，不依赖 JS；有独立的 title/description/canonical/OG、`WebPage` + `BreadcrumbList` + `FAQPage` JSON-LD，正文覆盖适用场景、导入、词表格式、键位、复习、专项练习、数据存放和 FAQ。页面文案必须与当前行为一致；功能变化时先改说明页，再 bump sitemap。站内链接指回首页；线上 `/guide/` 与 `/guide` 都直接返回说明页（Vercel 静态托管），canonical 固定为带斜杠的 `https://bdc.isaacbao.cn/guide/`。
+- **首页 head**：`title` 用「闪词 FlashVocab｜把单词表放进来，三分钟开始背」，`description` 说清场景和「数据仅保存在本机」；`canonical` 固定 `https://bdc.isaacbao.cn/`；`robots` 为 `index, follow` 并放开大图预览；OG/Twitter 共用 `/og.png`。JSON-LD 用 `@graph` 声明 `WebSite`、`Organization`、`WebApplication`，`@id` 分别是 `https://bdc.isaacbao.cn/#website`、`#publisher`、`#app`，改结构时保持这些锚点稳定，别让实体引用断掉。
+- **抓取文件**：`robots.txt` 允许全部抓取并声明 sitemap；`sitemap.xml` 只列首页与 `/guide/`。改动首页或说明页内容后同步 bump `lastmod`（当前 2026-12-01），不要加不存在或有重定向的 URL。
+- **`/guide/` 说明页**：纯静态 HTML，不依赖 JS；有独立的 title/description/canonical/OG、`WebPage` + `BreadcrumbList` + `FAQPage` JSON-LD，正文覆盖适用场景、导入、词表格式、键位、复习、小练习、数据存放和 FAQ。页面文案必须与当前行为一致；功能变化时先改说明页，再 bump sitemap。站内链接指回首页；线上 `/guide/` 与 `/guide` 都直接返回说明页（Vercel 静态托管），canonical 固定为带斜杠的 `https://bdc.isaacbao.cn/guide/`。
 - **图标与分享图**：`favicon.svg` 与 192/512 PNG 是闪电标记，`og.png` 是 1200×630 的社交卡；品牌或 slogan 变化时重新生成，并同步 OG 的 `og:image:width/height`。
 - **搜索引擎收录**：代码只负责可抓取与结构化数据；Google Search Console 的域名验证、提交 sitemap、请求编入需要站点所有者操作。验证 token 的 `google-site-verification` meta 标签尚未加入仓库，验证后按需补到 `index.html`。
 

@@ -27,7 +27,7 @@ export default function StudyReadingArea({ cardId, step, className, children }) 
 
   return (
     <main className={`study-window${moreBelow ? " has-more" : ""}`}>
-      <div className="study-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="单词内容">
+      <div className="study-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label="单词详情">
         <div className={className} ref={contentRef}>{children}</div>
       </div>
     </main>

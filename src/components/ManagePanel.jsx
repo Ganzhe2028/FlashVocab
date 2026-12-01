@@ -11,15 +11,15 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 const PANEL_TITLES = {
-  deck: "我的词表",
+  deck: "词表",
   settings: "设置",
   help: "操作速查",
 };
 
 const SPELLING_OPTIONS = [
-  ["off", "纯刷词"],
-  ["mistakes", "刷词+拼写错词"],
-  ["all", "刷词+拼写全部"],
+  ["off", "只认词"],
+  ["mistakes", "认词+拼错词"],
+  ["all", "认词+拼全部"],
 ];
 
 export default function ManagePanel({
@@ -106,7 +106,7 @@ export default function ManagePanel({
         <header className="panel-header">
           <div className="panel-heading-row">
             <h2 id="manage-title">{PANEL_TITLES[section]}</h2>
-            <button type="button" className="icon-button close-button" onClick={onClose} aria-label="关闭管理面板">
+            <button type="button" className="icon-button close-button" onClick={onClose} aria-label="关闭面板">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
             </button>
           </div>
@@ -114,14 +114,14 @@ export default function ManagePanel({
 
         {confirmAction ? (
           <section className="confirm-box" aria-labelledby="confirm-title">
-            <h3 id="confirm-title">{confirmAction === "reset" ? "重置学习进度？" : "恢复示例词表？"}</h3>
+            <h3 id="confirm-title">{confirmAction === "reset" ? "重置学习进度？" : "替换为示例词表？"}</h3>
             <p>
               {confirmAction === "reset"
-                ? "词表和已移出词会保留；掌握度、两种练习进度、当前队列和偏好回到默认值。"
-                : "当前词表和学习现场会被 24 个示例词替换。完成后可以撤销。"}
+                ? "词表和已移出词保留，学习进度和练习设置将重置；外观不变。"
+                : "当前词表将替换为 24 个示例词，可撤销。"}
             </p>
             <div className="inline-actions">
-              <button type="button" className="danger-action" onClick={confirm}>确认{confirmAction === "reset" ? "重置" : "恢复"}</button>
+              <button type="button" className="danger-action" onClick={confirm}>确认{confirmAction === "reset" ? "重置" : "替换"}</button>
               <button type="button" className="tertiary-action" onClick={() => { setConfirmAction(null); onConfirmConsumed(); }}>取消</button>
             </div>
           </section>
@@ -130,11 +130,11 @@ export default function ManagePanel({
         {section === "deck" ? (
           <div className="panel-content">
             <section className="panel-section panel-section-first" aria-labelledby="current-deck-title">
-              <h3 id="current-deck-title">现在学的</h3>
+              <h3 id="current-deck-title">当前在背</h3>
               <p className="deck-summary">
                 {activeWaves.length
-                  ? <><strong>{activeWaves.map((wave) => wave.name).join("、")}</strong><span>{totalActive} 个词</span></>
-                  : <strong>没有在学的词表</strong>}
+                  ? <><strong>{activeWaves.map((wave) => wave.name).join("、")}</strong><span>{totalActive} 词</span></>
+                  : <strong>暂无在背词表</strong>}
               </p>
               <button type="button" className="primary-action add-deck-action" onClick={onAddDeck}>
                 <span>＋</span> 添加新词表
@@ -144,7 +144,7 @@ export default function ManagePanel({
 
             {waves.length ? (
               <section className="panel-section" aria-labelledby="waves-title">
-                <h3 id="waves-title">所有词表</h3>
+                <h3 id="waves-title">全部词表</h3>
                 <ul className="wave-list">
                   {waves.map((wave) => (
                     <li key={wave.id} className={wave.status === "active" ? "is-active" : ""}>
@@ -161,7 +161,7 @@ export default function ManagePanel({
                             <input
                               autoFocus
                               value={renameValue}
-                              aria-label={`重命名 ${wave.name}`}
+                              aria-label={`改名 ${wave.name}`}
                               onChange={(event) => setRenameValue(event.target.value)}
                               onKeyDown={(event) => { if (event.key === "Escape") setRenamingId(null); }}
                             />
@@ -183,23 +183,23 @@ export default function ManagePanel({
                           </>
                         )}
                       </div>
-                      <span>{wave.count} 个词</span>
+                      <span>{wave.count} 词</span>
                       <div className="inline-actions">
                         {wave.status === "cold"
-                          ? <button type="button" className="text-button" onClick={() => onWaveAction("SELECT_WAVE", wave.id)}>练这组</button>
-                          : <button type="button" className="text-button" onClick={() => onWaveAction("COLD_WAVE", wave.id)}>先收起</button>}
+                          ? <button type="button" className="text-button" onClick={() => onWaveAction("SELECT_WAVE", wave.id)}>背这组</button>
+                          : <button type="button" className="text-button" onClick={() => onWaveAction("COLD_WAVE", wave.id)}>收起</button>}
                       </div>
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="secondary-action" disabled={waves.length < 2} onClick={() => onWaveAction("REVIVE_ALL_WAVES")}>全部一起复习</button>
+                <button type="button" className="secondary-action" disabled={waves.length < 2} onClick={() => onWaveAction("REVIVE_ALL_WAVES")}>全部复习</button>
               </section>
             ) : null}
 
             <details className="panel-details">
-              <summary>专项练习</summary>
+              <summary>小练习</summary>
               <div className="panel-practice-grid">
-                {[["mcq", "看释义选词"], ["scenario", "看情景选词"], ["bank", "填搭配"], ["contrast", "辨析近义词"]].map(([kind, label]) => (
+                {[["mcq", "看释义选词"], ["scenario", "看情景选词"], ["bank", "填搭配"], ["contrast", "辨析易混词"]].map(([kind, label]) => (
                   <button key={kind} type="button" className="secondary-action" onClick={() => onQuiz(kind)}>{label}</button>
                 ))}
               </div>
@@ -207,22 +207,22 @@ export default function ManagePanel({
 
             <details className="panel-details">
               <summary>备份与导出</summary>
-              <p>{sourceDeck.length} 个词，{removedEntries.length} 个已移出。</p>
+              <p>共 {sourceDeck.length} 词（{removedEntries.length} 词已移出，导出时不含）</p>
               <div className="button-grid">
-                <button type="button" className="tertiary-action" onClick={onExportJson} disabled={!sourceDeck.length}>导出 JSON</button>
-                <button type="button" className="tertiary-action" onClick={onExportMarkdown} disabled={!sourceDeck.length}>导出 Markdown</button>
+                <button type="button" className="tertiary-action" onClick={onExportJson} disabled={!sourceDeck.length}>导出 JSON（备份）</button>
+                <button type="button" className="tertiary-action" onClick={onExportMarkdown} disabled={!sourceDeck.length}>导出 Markdown（阅读）</button>
               </div>
             </details>
 
             <details className="panel-details">
-              <summary>用 DeepSeek 补全资料（进阶）</summary>
-              <p>key 只留在当前页面，刷新即清空。</p>
+              <summary>DeepSeek 自动补全（进阶）</summary>
+              <p>Key 仅暂存当前页面，刷新即清空。</p>
               {aiControls}
             </details>
 
             {removedEntries.length ? (
               <details className="panel-details">
-                <summary>已移出的词 · {removedEntries.length}</summary>
+                <summary>已移出 · {removedEntries.length}</summary>
                 <ul className="removed-list">
                   {removedEntries.map(({ cardId, term }) => (
                     <li key={cardId}><span>{term}</span><button type="button" className="text-button" onClick={() => onRestoreRemoved(cardId)}>找回</button></li>
@@ -233,15 +233,15 @@ export default function ManagePanel({
 
             {graduatedCount ? (
               <section className="panel-section" aria-labelledby="graduated-title">
-                <h3 id="graduated-title">已毕业 {graduatedCount} 词</h3>
-                <button type="button" className="secondary-action" onClick={onRestoreGraduated}>找回毕业词</button>
+                <h3 id="graduated-title">已掌握 · {graduatedCount}</h3>
+                <button type="button" className="secondary-action" onClick={onRestoreGraduated}>重新背这些词</button>
               </section>
             ) : null}
 
             <details className="panel-details danger-zone">
-              <summary>重新开始</summary>
-              <button type="button" className="tertiary-action" onClick={() => setConfirmAction("reset")} disabled={!sourceDeck.length}>重置学习进度</button>
-              <button type="button" className="tertiary-action" onClick={() => setConfirmAction("sample")}>恢复 24 个示例词</button>
+              <summary>重置与示例</summary>
+              <button type="button" className="tertiary-action" onClick={() => setConfirmAction("reset")} disabled={!sourceDeck.length}>重置进度</button>
+              <button type="button" className="tertiary-action" onClick={() => setConfirmAction("sample")}>试用 24 个示例词</button>
             </details>
           </div>
         ) : null}
@@ -249,9 +249,9 @@ export default function ManagePanel({
         {section === "settings" ? (
           <div className="panel-content">
             <section className="panel-section panel-section-first" aria-labelledby="practice-settings-title">
-              <h3 id="practice-settings-title">练习方式</h3>
+              <h3 id="practice-settings-title">背词方式</h3>
               <fieldset className="setting-choice-list">
-                <legend className="sr-only">拼写练习</legend>
+                <legend className="sr-only">背词方式</legend>
                 {SPELLING_OPTIONS.map(([value, title]) => (
                   <label key={value} className={`setting-choice${spellingMode === value ? " is-selected" : ""}`}>
                     <input
@@ -273,7 +273,7 @@ export default function ManagePanel({
               <h3 id="voice-settings-title">发音</h3>
               <label className="switch-row">
                 <span>
-                  <strong>自动读单词</strong>
+                  <strong>自动朗读</strong>
                   {pronunciationSupported ? null : <small>当前浏览器不支持朗读。</small>}
                 </span>
                 <input
@@ -292,8 +292,8 @@ export default function ManagePanel({
               <div className="theme-options" role="group" aria-label="外观">
                 {[
                   ["system", "跟随系统"],
-                  ["light", "亮色"],
-                  ["dark", "暗色"],
+                  ["light", "浅色"],
+                  ["dark", "深色"],
                 ].map(([value, label]) => (
                   <label key={value}>
                     <input
@@ -313,8 +313,8 @@ export default function ManagePanel({
               <summary>进阶</summary>
               <div className="switch-row quick-known-setting">
                 <span className="switch-copy">
-                  <label htmlFor="quick-known-toggle"><strong>认识的词直接前进</strong></label>
-                  <InfoTip label="认识的词直接前进说明">按 Q 记为认识并直接到下一词，不展开答案。</InfoTip>
+                  <label htmlFor="quick-known-toggle"><strong>认识直接下一词</strong></label>
+                  <InfoTip label="认识直接下一词说明">选认识或按 Q 后直接下一词，不展开答案。</InfoTip>
                 </span>
                 <input
                   id="quick-known-toggle"
@@ -333,24 +333,24 @@ export default function ManagePanel({
           <div className="panel-content">
             <section className="panel-section panel-section-first" aria-labelledby="help-import-title">
               <h3 id="help-import-title">导入</h3>
-              <p>导入只接受 JSON 文件或纯 JSON 数组，页面可下载固定模板。Word、Excel、Markdown 等材料先点「把其他格式转成 JSON」，用提示词转换后再导入。</p>
-              <p>如果某一行没被认出，导入预览会单独列出来，回到上一步改一下原文即可。</p>
+              <p>导入支持 `.json` 文件或粘贴 AI 回复。Word、Excel、PDF 等词表可在「用 AI 整理词表」中复制提示词，发给 AI 整理后粘贴回来。</p>
+              <p>如果格式未识别，页面会标出问题位置，点「复制给 AI 重改」即可让 AI 修正。</p>
             </section>
 
             <section className="panel-section" aria-labelledby="shortcuts-title">
-              <h3 id="shortcuts-title">键盘</h3>
+              <h3 id="shortcuts-title">快捷键</h3>
               <dl className="shortcut-list">
-                <div><dt>认词</dt><dd>Q 认识 · E 不认识 · ← 回看 · Delete 移出</dd></div>
-                <div><dt>答案页</dt><dd>{quickKnownEnabled ? "已开启认识直接前进：按 Q 直接到下一词，答案页按 Q 继续" : "答案页 Q 下一个 · E 改判为不认识并前进"}</dd></div>
-                <div><dt>拼写</dt><dd>Enter 提交 · 空 Enter 看答案 · Esc 暂停</dd></div>
-                <div><dt>释义 / 情景</dt><dd>1–4 选词 · 5 我不知道 · N 下一题</dd></div>
-                <div><dt>其他练习</dt><dd>1–9 选择 · N 下一题</dd></div>
+                <div><dt>认词</dt><dd>Q 认识 · E 不认识 · ← 回看 · Delete / Backspace 移出</dd></div>
+                <div><dt>答案页</dt><dd>{quickKnownEnabled ? "已开启「认识直接下一词」，按 Q 直接下一词；答案页按 Q 继续" : "Q 下一个 · E 记错了（原选认识时）"}</dd></div>
+                <div><dt>拼写</dt><dd>Enter 提交（空输入看答案）· Esc 暂停</dd></div>
+                <div><dt>释义 / 情景</dt><dd>1–4 选词 · 5 不知道 · N 下一题</dd></div>
+                <div><dt>其他小练习</dt><dd>1–9 选择 · N 下一题</dd></div>
               </dl>
             </section>
 
             <section className="panel-section" aria-labelledby="help-ai-title">
               <h3 id="help-ai-title">AI 补全</h3>
-              <p>导入核对页会给出「让 AI 补全」：复制那段话给任意 AI，能把中文释义、词性、词源、对应词、例句和辨析情景一次补齐，专项练习导入后就能直接练；AI 回复整段粘回来即可，代码块会自动拆掉；格式错误会指出位置。</p>
+              <p>核对页若缺资料，点「用 AI 补全」复制提示词给任意 AI，可一次补全释义、例句、词源与易混词，补完就能做小练习。回复整段粘贴回来即可，有格式问题会标出位置。</p>
             </section>
           </div>
         ) : null}

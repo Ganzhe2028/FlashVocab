@@ -1,0 +1,77 @@
+{
+  "checks": [
+    {
+      "name": "空导入提示",
+      "status": "passed"
+    },
+    {
+      "name": "错误 JSON 与重改提示词",
+      "status": "passed"
+    },
+    {
+      "name": "可选 AI 补全与合并",
+      "status": "passed"
+    },
+    {
+      "name": "拼写模式与外观设置",
+      "status": "passed"
+    },
+    {
+      "name": "认词、空答案、重拼、暂停与结算",
+      "status": "passed"
+    },
+    {
+      "name": "四种小练习与返回学习",
+      "status": "passed"
+    },
+    {
+      "name": "移出与撤销",
+      "status": "passed"
+    },
+    {
+      "name": "词表改名",
+      "status": "passed"
+    },
+    {
+      "name": "重置与示例确认边界",
+      "status": "passed"
+    },
+    {
+      "name": "快速前进与帮助快捷键",
+      "status": "passed"
+    },
+    {
+      "name": "全部移出与找回",
+      "status": "passed"
+    },
+    {
+      "name": "已掌握与选择题材料条件",
+      "status": "passed"
+    },
+    {
+      "name": "重新背已掌握词",
+      "status": "passed"
+    },
+    {
+      "name": "三类练习材料不足提示",
+      "status": "passed"
+    },
+    {
+      "name": "非 JSON 文件备用整理路径",
+      "status": "passed"
+    },
+    {
+      "name": "使用说明正文、FAQ JSON-LD 与图片",
+      "status": "passed"
+    },
+    {
+      "name": "首页结构化数据与静态资源",
+      "status": "passed"
+    },
+    {
+      "name": "无 JavaScript 首页",
+      "status": "passed"
+    }
+  ],
+  "consoleErrors": []
+}

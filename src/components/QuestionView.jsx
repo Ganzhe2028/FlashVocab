@@ -7,10 +7,10 @@ export default function QuestionView({ quiz, onAnswer, onNext, onEnd, onRestart 
     return (
       <section className="status-view" aria-labelledby="quiz-summary-title">
         <h1 id="quiz-summary-title">答对 {correct} / {quiz.results.length}</h1>
-        <p className="sr-only" role="status">共 {quiz.results.length} 题，答对 {correct}，答错 {quiz.results.length - correct}。</p>
+        <p className="sr-only" role="status">共 {quiz.results.length} 题，答对 {correct}，答错 {quiz.results.length - correct}</p>
         <div className="status-actions">
           <button type="button" className="primary-action" onClick={onRestart}>再练一组</button>
-          <button type="button" className="secondary-action" onClick={onEnd}>回到刚才的学习</button>
+          <button type="button" className="secondary-action" onClick={onEnd}>返回学习</button>
         </div>
       </section>
     );
@@ -21,9 +21,9 @@ export default function QuestionView({ quiz, onAnswer, onNext, onEnd, onRestart 
     <section className="question-view" aria-labelledby="question-title">
       <p className="quiz-progress">{quiz.index + 1} / {quiz.queueIds.length}</p>
       <div className="question-heading-row">
-        <h1 id="question-title">{quiz.kind === "scenario" ? "根据情景选词。" : quiz.kind === "bank" ? "从词库找回搭配。" : quiz.kind === "contrast" ? "这次更接近哪个词？" : "选最贴切的词。"}</h1>
+        <h1 id="question-title">{quiz.kind === "scenario" ? "根据情景选词" : quiz.kind === "bank" ? "选出正确搭配" : quiz.kind === "contrast" ? "选更合适的词" : "选最贴切的词"}</h1>
         {quiz.kind === "bank" ? (
-          <InfoTip label="词库快捷键说明">前九项可按 1–9；其余选项用 Tab 选中后按 Enter。</InfoTip>
+          <InfoTip label="快捷键说明">前 9 项按 1–9 选择，其余按 Tab 选中后 Enter 确认。</InfoTip>
         ) : null}
       </div>
       <p className="question-prompt">{question.prompt}</p>
@@ -36,7 +36,7 @@ export default function QuestionView({ quiz, onAnswer, onNext, onEnd, onRestart 
             disabled={answered}
             onClick={() => onAnswer(option)}
           ><span>{quiz.kind === "bank" ? option.replace(/(^|[\s-])([a-z])/g, (_, separator, initial) => separator + initial.toUpperCase()) : option}</span><span className="option-meta">
-            {answered && option === question.answer ? <small>正确答案</small> : answered && option === quiz.selected ? <small>你的选择（错）</small> : null}
+            {answered && option === question.answer ? <small>正确</small> : answered && option === quiz.selected ? <small>已选（错）</small> : null}
             {index < 9 ? <kbd>{index + 1}</kbd> : null}
           </span></button>
         ))}
@@ -47,7 +47,7 @@ export default function QuestionView({ quiz, onAnswer, onNext, onEnd, onRestart 
             disabled={answered}
             onClick={() => onAnswer(UNKNOWN_ANSWER)}
           >
-            <span>我不知道</span>
+            <span>不知道</span>
             <span className="option-meta">
               {quiz.selected === UNKNOWN_ANSWER ? <small>已选</small> : null}
               <kbd>5</kbd>
@@ -62,7 +62,7 @@ export default function QuestionView({ quiz, onAnswer, onNext, onEnd, onRestart 
           <button type="button" className="primary-action" onClick={onNext}><span>下一题</span><kbd>N</kbd></button>
         </div>
       ) : null}
-      <button type="button" className="text-button sample-link" onClick={onEnd}>回到刚才的学习</button>
+      <button type="button" className="text-button sample-link" onClick={onEnd}>返回学习</button>
     </section>
   );
 }

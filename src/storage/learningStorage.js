@@ -69,7 +69,7 @@ export const readDeckAssets = (storage = getDefaultStorage()) => {
       return {
         assets,
         source: assets ? "current" : null,
-        warning: assets ? null : "本地词表记录已损坏，请重新导入或使用示例词表。",
+        warning: assets ? null : "本地词表已损坏，请重新导入或试用示例词。",
       };
     }
 
@@ -86,13 +86,13 @@ export const readDeckAssets = (storage = getDefaultStorage()) => {
     return {
       assets,
       source: assets ? "legacy" : null,
-      warning: assets ? null : "旧版词表记录无法读取，请重新导入。",
+      warning: assets ? null : "旧版词表无法读取，请重新导入。",
     };
   } catch {
     return {
       assets: null,
       source: null,
-      warning: "无法读取本地词表，本次仍可继续使用。",
+      warning: "无法读取本地词表，本次仍可正常使用。",
     };
   }
 };

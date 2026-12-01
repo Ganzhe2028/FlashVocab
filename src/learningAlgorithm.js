@@ -371,7 +371,7 @@ const moveToNextPlayableRound = (state, completedMode, random) => {
         spellInput: "",
         spellResult: null,
         pausedSpell: false,
-        notice: attempts > 0 ? "休息中的词已自动跨过空轮，现在继续练习。" : null,
+        notice: attempts > 0 ? "已跳过熟词，继续练习。" : null,
       };
     }
     completedRounds[targetMode] = round;
@@ -403,7 +403,7 @@ const moveToNextPlayableRound = (state, completedMode, random) => {
     spellInput: "",
     spellResult: null,
     pausedSpell: false,
-    notice: "休息轮次已整理，现在继续练习。",
+    notice: "继续练习。",
   };
 };
 
@@ -412,7 +412,7 @@ const replaceWithDeck = (state, sourceDeck, random, label) => {
   return {
     ...replacement,
     undo: { label, snapshot: snapshotForUndo(state) },
-    notice: state.sourceDeck.length ? `已换成 ${sourceDeck.length} 个示例词。` : `已加入 ${sourceDeck.length} 个示例词。`,
+    notice: state.sourceDeck.length ? `已替换为 ${sourceDeck.length} 个示例词。` : `已加入 ${sourceDeck.length} 个示例词。`,
   };
 };
 
@@ -453,7 +453,7 @@ export const learningReducer = (state, action) => {
       const itemById = new Map(createCardIds(state.sourceDeck).map((id, index) => [id, state.sourceDeck[index]]));
       const queueIds = shuffle(getActiveCardIds(state).filter((cardId) =>
         buildQuestion({ kind, entry: itemById.get(cardId), sourceDeck, random: () => 0.5 })), random);
-      if (!queueIds.length) return { ...state, notice: kind === "scenario" ? "情景题需至少两个不同词，并有包含目标词原形的例句。导入时可以让 AI 一次补齐。" : kind === "bank" ? "填搭配需要包含目标词原形的例句和重点搭配。导入时可以让 AI 一次补齐。" : kind === "contrast" ? "辨析近义词需要对应词和分界情景。可在导入时让 AI 一次补齐，或在「词表」里用 DeepSeek 补全，或导入带这类资料的词表。" : "至少需要两个不同的词，且目标词需有释义，才能组选择题。" };
+      if (!queueIds.length) return { ...state, notice: kind === "scenario" ? "需要至少 2 个词及含原形的例句，可用 AI 补全。" : kind === "bank" ? "缺少含原形的例句和搭配，可用 AI 补全。" : kind === "contrast" ? "缺少易混词和对比情景，可用 AI 补全或在「词表」用 DeepSeek 补全。" : "至少需要 2 个不同的词，且当前词有释义才能出题。" };
       return {
         ...state,
         mode: "quiz",
@@ -507,7 +507,7 @@ export const learningReducer = (state, action) => {
         learningState, mastery, mode: "study", round: state.completedRounds.study + 1, random });
       return { ...state, mastery, learningState, mode: "study", studyQueueIds: queue, studyIndex: 0,
         studySteps: 0, studyPractices: [], studyPracticeId: null, studyRoundResults: state.mode === "study" ? state.studyRoundResults : {}, revealed: false, studyResult: null,
-        undo: { label: "撤销找回毕业词", snapshot: snapshotForUndo(state) }, notice: `已找回 ${graduated.length} 个毕业词。`,
+        undo: { label: "撤销找回", snapshot: snapshotForUndo(state) }, notice: `已找回 ${graduated.length} 个已掌握词。`,
       };
     }
     case "CONTINUE_ROUND":
@@ -649,9 +649,9 @@ export const learningReducer = (state, action) => {
       const waves = [...state.waves.map((previous) => ({ ...previous, status: "cold" })), wave];
       return {
         ...startWaveSession({ sourceDeck, waves, removedCardIds: state.removedCardIds, mastery: state.mastery, spellingMode: state.spellingMode, random }, action.now ?? Date.now()),
-        undo: { label: "撤销新增词表", snapshot: snapshotForUndo(state) },
+        undo: { label: "撤销新增", snapshot: snapshotForUndo(state) },
         notice: state.waves.length
-          ? `已加入 ${action.sourceDeck.length} 个词；之前的词表已收起，可随时切回。`
+          ? `已加入 ${action.sourceDeck.length} 个词，原词表已收起。`
           : `已加入 ${action.sourceDeck.length} 个词。`,
       };
     }
@@ -669,7 +669,7 @@ export const learningReducer = (state, action) => {
       return {
         ...createLearningSession({ sourceDeck, waves: state.waves, removedCardIds, mastery, random }),
         autoPronounceEnabled: state.autoPronounceEnabled, spellingMode: state.spellingMode, quickKnownEnabled: state.quickKnownEnabled,
-        undo: { label: "撤销补全", snapshot: snapshotForUndo(state) }, notice: `已补齐 ${updates.size} 词资料，从新一轮认词继续。`,
+        undo: { label: "撤销补全", snapshot: snapshotForUndo(state) }, notice: `已补全 ${updates.size} 个词。`,
       };
     }
     case "RENAME_WAVE": {
@@ -680,7 +680,7 @@ export const learningReducer = (state, action) => {
         ...state,
         waves: state.waves.map((wave) => wave.id === action.waveId ? { ...wave, name } : wave),
         undo: { label: "撤销改名", snapshot: snapshotForUndo(state) },
-        notice: "词表已改名。",
+        notice: "已改名。",
       };
     }
     case "SELECT_WAVE":
@@ -697,12 +697,12 @@ export const learningReducer = (state, action) => {
       }
       return {
         ...createLearningSession({ sourceDeck: state.sourceDeck, waves, removedCardIds: state.removedCardIds, mastery, spellingMode: state.spellingMode, random }),
-        undo: { label: "撤销切换词表", snapshot: snapshotForUndo(state) },
-        notice: action.type === "REVIVE_ALL_WAVES" ? "全部词表已恢复，开始总复习。" : "词表已更新，掌握度保留。",
+        undo: { label: "撤销切换", snapshot: snapshotForUndo(state) },
+        notice: action.type === "REVIVE_ALL_WAVES" ? "已恢复全部词表，开始总复习。" : "已切换词表。",
       };
     }
     case "USE_SAMPLE":
-      return replaceWithDeck(state, action.sourceDeck, random, "撤销恢复示例");
+      return replaceWithDeck(state, action.sourceDeck, random, state.sourceDeck.length ? "撤销替换" : "撤销示例");
     case "RESET_PROGRESS": {
       const reset = createLearningSession({
         sourceDeck: state.sourceDeck,
@@ -713,8 +713,8 @@ export const learningReducer = (state, action) => {
       });
       return {
         ...reset,
-        undo: { label: "撤销重置进度", snapshot: snapshotForUndo(state) },
-        notice: "学习进度已重置，词表和已移出词保持不变。",
+        undo: { label: "撤销重置", snapshot: snapshotForUndo(state) },
+        notice: "进度已重置，词表不变。",
       };
     }
     case "REMOVE_CURRENT": {
@@ -755,8 +755,8 @@ export const learningReducer = (state, action) => {
             ? "spell"
             : "study"
           : "empty",
-        undo: { label: "撤销移出单词", snapshot: previous },
-        notice: "已从本词表移出。",
+        undo: { label: "撤销移出", snapshot: previous },
+        notice: "已移出。",
       };
       const finishRemovedRound = (completedMode) => {
         const scheduled = moveToNextPlayableRound(nextState, completedMode, random);
@@ -801,8 +801,8 @@ export const learningReducer = (state, action) => {
           studyIndex: 0,
           revealed: false,
           studyResult: null,
-          undo: { label: "撤销找回单词", snapshot: previous },
-          notice: "已找回，重新从认词开始。",
+          undo: { label: "撤销找回", snapshot: previous },
+          notice: "已找回，继续认词。",
         };
       }
       return {
@@ -810,13 +810,13 @@ export const learningReducer = (state, action) => {
         removedCardIds,
         learningState,
         mastery,
-        undo: { label: "撤销找回单词", snapshot: previous },
-        notice: "已找回；下一轮会加入。",
+        undo: { label: "撤销找回", snapshot: previous },
+        notice: "已找回，下轮加入。",
       };
     }
     case "UNDO":
       return state.undo?.snapshot
-        ? { ...state.undo.snapshot, notice: "已撤销上一次管理操作。", undo: null }
+        ? { ...state.undo.snapshot, notice: "已撤销。", undo: null }
         : state;
     case "SET_AUTO_PRONOUNCE":
       return { ...state, autoPronounceEnabled: action.value };

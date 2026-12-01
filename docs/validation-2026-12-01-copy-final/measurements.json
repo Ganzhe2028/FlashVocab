@@ -1,0 +1,42 @@
+{
+  "import-1280": {
+    "width": 1280,
+    "scrollWidth": 1280,
+    "dpr": 2
+  },
+  "study-1280": {
+    "width": 1280,
+    "scrollWidth": 1280,
+    "dpr": 2
+  },
+  "practice-1280": {
+    "width": 1280,
+    "scrollWidth": 1280,
+    "dpr": 2
+  },
+  "study-390": {
+    "width": 390,
+    "scrollWidth": 390,
+    "bodyScrollWidth": 390,
+    "dpr": 2
+  },
+  "study-280": {
+    "width": 280,
+    "scrollWidth": 280,
+    "bodyScrollWidth": 280,
+    "dpr": 2
+  },
+  "study-dark-reduced": {
+    "width": 1280,
+    "scrollWidth": 1280,
+    "dpr": 2,
+    "color": "rgb(18, 25, 24)",
+    "motion": true
+  },
+  "study-zoom200": {
+    "width": 1280,
+    "scrollWidth": 1280,
+    "dpr": 2,
+    "visualScale": 2
+  }
+}

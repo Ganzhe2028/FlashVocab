@@ -27,7 +27,7 @@ export const readMastery = (storage = defaultStorage()) => {
     if (parsed?.version !== 1 || !isRecord(parsed.mastery)) throw new Error("Invalid mastery data");
     return { mastery: normalizeMastery(parsed.mastery), warning: null };
   } catch {
-    return { mastery: {}, warning: "掌握度记录无法读取，词表仍可正常使用。" };
+    return { mastery: {}, warning: "学习进度无法读取，词表不受影响。" };
   }
 };
 

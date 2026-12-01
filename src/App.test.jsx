@@ -67,11 +67,11 @@ const openSettings = () => {
 };
 
 const closePanel = () =>
-  fireEvent.click(screen.getByRole("button", { name: "关闭管理面板" }));
+  fireEvent.click(screen.getByRole("button", { name: "关闭面板" }));
 
 const openDeck = () => {
   fireEvent.click(screen.getByRole("button", { name: "词表", exact: true }));
-  return screen.getByRole("dialog", { name: "我的词表" });
+  return screen.getByRole("dialog", { name: "词表" });
 };
 
 const openImport = () => {
@@ -88,32 +88,32 @@ const openImport = () => {
 const previewImport = (text) => {
   openImport();
   fireEvent.click(screen.getByRole("button", { name: "粘贴" }));
-  fireEvent.change(screen.getByRole("textbox", { name: "单词表内容" }), {
+  fireEvent.change(screen.getByRole("textbox", { name: "词表内容" }), {
     target: { value: text },
   });
-  fireEvent.click(screen.getByRole("button", { name: "识别单词" }));
+  fireEvent.click(screen.getByRole("button", { name: "识别词表" }));
 };
 
 const importViaPaste = (text) => {
   previewImport(text);
-  fireEvent.click(screen.getByRole("button", { name: /开始练这/ }));
+  fireEvent.click(screen.getByRole("button", { name: /开始背这/ }));
 };
 
 const openPractice = (label) => {
   openDeck();
-  fireEvent.click(screen.getByText("专项练习"));
+  fireEvent.click(screen.getByText("小练习"));
   fireEvent.click(screen.getByRole("button", { name: label }));
 };
 
 const enableAutomaticPronunciation = () => {
   openSettings();
-  fireEvent.click(screen.getByRole("switch", { name: /自动读单词/ }));
+  fireEvent.click(screen.getByRole("switch", { name: /自动朗读/ }));
   closePanel();
 };
 
 const enableSpelling = () => {
   openSettings();
-  fireEvent.click(screen.getByRole("radio", { name: /刷词\+拼写全部/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /认词\+拼全部/ }));
   closePanel();
 };
 
@@ -181,7 +181,7 @@ const aiResponse = (request) => {
 
 const enableAI = (apiKey = "test-key-not-a-secret") => {
   openDeck();
-  fireEvent.click(screen.getByText("用 DeepSeek 补全资料（进阶）"));
+  fireEvent.click(screen.getByText("DeepSeek 自动补全（进阶）"));
   fireEvent.change(screen.getByLabelText("DeepSeek API key"), {
     target: { value: apiKey },
   });
@@ -219,10 +219,10 @@ describe("FlashVocab 3.0", () => {
     expect(choices).toHaveLength(12);
     expect(document.querySelectorAll(".question-options kbd")).toHaveLength(9);
     expect(choices[9].querySelector("kbd")).toBeNull();
-    expect(screen.getByText(/前九项可按 1–9/)).toBeTruthy();
+    expect(screen.getByText(/前 9 项按 1–9/)).toBeTruthy();
     press("0", "Digit0");
     expect(document.querySelector(".question-feedback")).toBeNull();
-    expect(screen.queryByRole("button", { name: /我不知道/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /不知道/ })).toBeNull();
     fireEvent.click(choices[9]);
     expect(document.querySelector(".question-feedback")).toBeTruthy();
     expect(choices[9].disabled).toBe(true);
@@ -235,12 +235,12 @@ describe("FlashVocab 3.0", () => {
     saveAssets([alpha, beta]);
     render(<App />);
     openSettings();
-    fireEvent.click(screen.getByRole("radio", { name: "纯刷词" }));
+    fireEvent.click(screen.getByRole("radio", { name: "只认词" }));
     fireEvent.click(screen.getByText("进阶"));
-    const setting = screen.getByRole("switch", { name: /认识的词直接前进/ });
+    const setting = screen.getByRole("switch", { name: /认识直接下一词/ });
     expect(setting.checked).toBe(false);
     fireEvent.click(setting);
-    fireEvent.click(screen.getByRole("switch", { name: /自动读单词/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /自动朗读/ }));
     closePanel();
     const before = currentWordButton().textContent;
     window.speechSynthesis.speak.mockClear();
@@ -261,7 +261,7 @@ describe("FlashVocab 3.0", () => {
     press("q", "KeyQ");
     press("q", "KeyQ");
     expect(
-      screen.getByRole("heading", { name: "这一轮练完了。" }),
+      screen.getByRole("heading", { name: "这轮背完了" }),
     ).toBeTruthy();
   });
   test("file import only accepts JSON and does not save before confirmation", async () => {
@@ -273,7 +273,7 @@ describe("FlashVocab 3.0", () => {
       },
     });
     expect((await screen.findByRole("alert")).textContent).toContain(
-      "这个文件还不能直接读取",
+      "暂不支持直接读取",
     );
     fireEvent.change(fileInput, {
       target: {
@@ -285,11 +285,11 @@ describe("FlashVocab 3.0", () => {
         ],
       },
     });
-    await screen.findByRole("heading", { name: "这些词对吗？" });
+    await screen.findByRole("heading", { name: "核对词表" });
     expect(
       JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck,
     ).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: "开始练这 2 个词" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始背这 2 个词" }));
     expect(
       JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck,
     ).toHaveLength(2);
@@ -299,19 +299,19 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     const reply = JSON.stringify([alpha, { meaningZh: "缺单词" }]);
     previewImport(reply);
-    expect(screen.getByRole("alert").textContent).toContain("第 2 个词条缺少单词");
+    expect(screen.getByRole("alert").textContent).toContain("第 2 个词缺少单词");
     expect(screen.getByRole("alert").textContent).not.toContain("term");
     expect(
       JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck,
     ).toHaveLength(0);
-    expect(screen.queryByRole("button", { name: /开始练这/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /开始背这/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "复制给 AI 重改" }));
-    await screen.findByText(/已复制，发给 AI 后把新回复贴回来/);
+    await screen.findByText(/已复制，发给 AI 后粘贴新回复/);
     expect(navigator.clipboard.writeText).toHaveBeenLastCalledWith(
       expect.stringContaining(reply),
     );
     expect(navigator.clipboard.writeText).toHaveBeenLastCalledWith(
-      expect.stringContaining("缺少单词"),
+      expect.stringContaining("缺少非空字符串 term"),
     );
   });
 
@@ -323,7 +323,7 @@ describe("FlashVocab 3.0", () => {
         { term: "omega", meaningZh: "欧米伽" },
       ]),
     );
-    expect(screen.getByRole("heading", { name: "这些词对吗？" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "核对词表" })).toBeTruthy();
     const steps = screen.getByRole("list", { name: "导入步骤" });
     expect(
       within(steps)
@@ -332,18 +332,18 @@ describe("FlashVocab 3.0", () => {
         .getAttribute("aria-current"),
     ).toBe("step");
     expect(screen.getByText(/2 个有中文释义/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "开始练这 2 个词" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始背这 2 个词" }));
     expect(currentWordButton()).toBeTruthy();
     expect(document.querySelector(".undo-toast").textContent).toContain(
       "已加入 2 个词",
     );
     expect(document.querySelector(".undo-toast").textContent).not.toContain("W1");
-    expect(screen.getByText("先在心里想一想，再选认识或不认识。")).toBeTruthy();
+    expect(screen.getByText("先想意思，再选认识或不认识。")).toBeTruthy();
     press("q", "KeyQ");
     expect(screen.getByTestId("study-answer")).toBeTruthy();
-    expect(screen.queryByText("先在心里想一想，再选认识或不认识。")).toBeNull();
+    expect(screen.queryByText("先想意思，再选认识或不认识。")).toBeNull();
     expect(document.querySelector(".undo-toast")).toBeNull();
-    expect(screen.getByRole("button", { name: "撤销新增词表" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "撤销新增" })).toBeTruthy();
   });
   test("word banks display title-cased terms while scoring and saving original values", () => {
     saveAssets([{ ...alpha, term: "alpha" }]);
@@ -363,9 +363,9 @@ describe("FlashVocab 3.0", () => {
   test("missing contrast material gives a preparation path without exposing schema names", () => {
     saveAssets();
     render(<App />);
-    openPractice("辨析近义词");
+    openPractice("辨析易混词");
     const notice = screen.getByRole("status").textContent;
-    expect(notice).toContain("在「词表」里用 DeepSeek 补全");
+    expect(notice).toContain("在「词表」用 DeepSeek 补全");
     expect(notice).not.toMatch(/relatedWord|miniScenario|contrastScenarios/);
     expect(currentWordButton().textContent).toBe("alpha");
     expect(screen.queryByRole("group", { name: "选择答案" })).toBeNull();
@@ -377,19 +377,19 @@ describe("FlashVocab 3.0", () => {
       render(<App />);
       if (existing) {
         openDeck();
-        fireEvent.click(screen.getByText("重新开始"));
+        fireEvent.click(screen.getByText("重置与示例"));
         fireEvent.click(
-          screen.getByRole("button", { name: "恢复 24 个示例词" }),
+          screen.getByRole("button", { name: "试用 24 个示例词" }),
         );
-        fireEvent.click(screen.getByRole("button", { name: "确认恢复" }));
+        fireEvent.click(screen.getByRole("button", { name: "确认替换" }));
         closePanel();
       } else
         fireEvent.click(
-          screen.getByRole("button", { name: /用 24 个示例词试试/ }),
+          screen.getByRole("button", { name: /试用 24 个示例词/ }),
         );
       expect(
         screen.getByText(
-          existing ? "已换成 24 个示例词。" : "已加入 24 个示例词。",
+          existing ? "已替换为 24 个示例词。" : "已加入 24 个示例词。",
         ),
       ).toBeTruthy();
     },
@@ -402,14 +402,14 @@ describe("FlashVocab 3.0", () => {
       saveAssets(entries);
       render(<App />);
       openPractice(label);
-      const unknown = screen.getByRole("button", { name: "我不知道 5" });
+      const unknown = screen.getByRole("button", { name: "不知道 5" });
       expect(within(screen.getByRole("group", { name: "选择答案" })).getAllByRole("button")).toHaveLength(size + 1);
       if (method === "keyboard") press("5", "Digit5");
       else fireEvent.click(unknown);
       expect(unknown.classList.contains("is-incorrect")).toBe(true);
       expect(unknown.disabled).toBe(true);
       expect(screen.getByText("已选")).toBeTruthy();
-      expect(screen.getByText("正确答案")).toBeTruthy();
+      expect(screen.getByText("正确")).toBeTruthy();
       expect(screen.getByRole("status").textContent).toContain("正确答案：");
       const mistakes = () => Object.values(JSON.parse(window.localStorage.getItem(MASTERY_STORAGE_KEY)).mastery).reduce((sum, item) => sum + item.mistakes, 0);
       expect(mistakes()).toBe(1);
@@ -418,7 +418,7 @@ describe("FlashVocab 3.0", () => {
       expect(mistakes()).toBe(1);
       press("n", "KeyN");
       expect(screen.queryByText("已选")).toBeNull();
-      expect(screen.getByRole("button", { name: "我不知道 5" }).disabled).toBe(false);
+      expect(screen.getByRole("button", { name: "不知道 5" }).disabled).toBe(false);
     },
   );
 
@@ -440,13 +440,13 @@ describe("FlashVocab 3.0", () => {
       );
       fireEvent.click(selected);
       expect(
-        within(document.querySelector(".is-correct")).getByText("正确答案"),
+        within(document.querySelector(".is-correct")).getByText("正确"),
       ).toBeTruthy();
       expect(document.querySelectorAll(".is-incorrect")).toHaveLength(
         correct ? 0 : 1,
       );
       if (!correct)
-        expect(within(selected).getByText("你的选择（错）")).toBeTruthy();
+        expect(within(selected).getByText("已选（错）")).toBeTruthy();
       expect(options.every((option) => option.disabled)).toBe(true);
     },
   );
@@ -457,20 +457,20 @@ describe("FlashVocab 3.0", () => {
       press("q", "KeyQ");
       press("q", "KeyQ");
     }
-    const actions = screen.getByRole("group", { name: "轮次操作" });
+    const actions = screen.getByRole("group", { name: "结算操作" });
     expect(within(actions).getAllByRole("button")).toHaveLength(2);
     const practice = screen.getByRole("region", { name: "小练习" });
     expect(within(practice).getAllByRole("button")).toHaveLength(4);
     const mcq = within(practice).getByRole("button", { name: "看释义选词" });
     expect(within(practice).queryByText("给定义，选对应词")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "换一组词" }));
-    expect(screen.getByRole("dialog", { name: "我的词表" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "切换词表" }));
+    expect(screen.getByRole("dialog", { name: "词表" })).toBeTruthy();
     expect(document.querySelector(".import-view")).toBeNull();
     closePanel();
-    expect(screen.getByRole("heading", { name: "这一轮练完了。" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "这轮背完了" })).toBeTruthy();
     fireEvent.click(mcq);
     expect(
-      screen.getByRole("heading", { name: "选最贴切的词。" }),
+      screen.getByRole("heading", { name: "选最贴切的词" }),
     ).toBeTruthy();
   });
   test("DeepSeek material is applied atomically, stays local without the key, and can be undone", async () => {
@@ -480,15 +480,15 @@ describe("FlashVocab 3.0", () => {
     saveAssets();
     render(<App />);
     enableAI();
-    fireEvent.click(screen.getByRole("button", { name: "补齐当前词表资料" }));
-    await screen.findByText(/已补齐 1 个词的资料/);
+    fireEvent.click(screen.getByRole("button", { name: "开始补全" }));
+    expect((await screen.findAllByText(/已补全 1 个词/)).length).toBeGreaterThan(0);
     expect(JSON.stringify(window.localStorage)).not.toContain(
       "test-key-not-a-secret",
     );
     const stored = JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY));
     expect(stored.sourceDeck[0].examples).toHaveLength(3);
     expect(stored.sourceDeck[0].microScene).toBe("把散乱纸条排成一步步计划。");
-    fireEvent.click(screen.getByRole("button", { name: "关闭管理面板" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭面板" }));
     press("e", "KeyE");
     expect(screen.queryByText("把散乱纸条排成一步步计划。")).toBeNull();
     expect(screen.queryByRole("img", { name: /Alpha 的记忆图/ })).toBeNull();
@@ -506,8 +506,8 @@ describe("FlashVocab 3.0", () => {
     saveAssets();
     render(<App />);
     enableAI();
-    fireEvent.click(screen.getByRole("button", { name: "补齐当前词表资料" }));
-    await screen.findByText(/DeepSeek API key 无效/);
+    fireEvent.click(screen.getByRole("button", { name: "开始补全" }));
+    await screen.findByText(/API key 无效/);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     fetchMock.mockImplementation(
       (url, request) =>
@@ -519,9 +519,9 @@ describe("FlashVocab 3.0", () => {
           );
         }),
     );
-    fireEvent.click(screen.getByRole("button", { name: "补齐当前词表资料" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始补全" }));
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
-    await screen.findByText(/补全已取消/);
+    await screen.findByText(/已取消补全/);
     closePanel();
     expect(currentWordButton().textContent).toBe("alpha");
     expect(
@@ -533,9 +533,9 @@ describe("FlashVocab 3.0", () => {
       { ...alpha, miniScenario: "The item appears before all the others." },
     ]);
     render(<App />);
-    openPractice("辨析近义词");
+    openPractice("辨析易混词");
     expect(
-      screen.getByRole("heading", { name: "这次更接近哪个词？" }),
+      screen.getByRole("heading", { name: "选更合适的词" }),
     ).toBeTruthy();
     expect(document.querySelectorAll(".question-options button")).toHaveLength(
       2,
@@ -552,19 +552,19 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     openPractice("填搭配");
     expect(
-      screen.getByRole("heading", { name: "从词库找回搭配。" }),
+      screen.getByRole("heading", { name: "选出正确搭配" }),
     ).toBeTruthy();
     expect(document.querySelector(".question-prompt").textContent).toContain(
       "____",
     );
-    const tip = screen.getByRole("button", { name: "词库快捷键说明" });
+    const tip = screen.getByRole("button", { name: "快捷键说明" });
     expect(
       document.getElementById(tip.getAttribute("aria-describedby")).textContent,
-    ).toContain("前九项可按 1–9");
+    ).toContain("前 9 项按 1–9");
     expect(screen.queryByText(/词库含当前词表全部词/)).toBeNull();
     press("1", "Digit1");
-    expect(screen.getByText(/空缺搭配：/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "回到刚才的学习" }));
+    expect(screen.getByText(/搭配：/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "返回学习" }));
     expect(currentWordButton()).toBeTruthy();
   });
   test("a new wave with usable examples still starts with recognition, not a surprise quiz", () => {
@@ -573,11 +573,11 @@ describe("FlashVocab 3.0", () => {
     expect(currentWordButton()).toBeTruthy();
     expect(screen.getByRole("progressbar", { name: /认词进度/ })).toBeTruthy();
     expect(
-      screen.queryByRole("heading", { name: "根据情景选词。" }),
+      screen.queryByRole("heading", { name: "根据情景选词" }),
     ).toBeNull();
     openPractice("看情景选词");
     expect(
-      screen.getByRole("heading", { name: "根据情景选词。" }),
+      screen.getByRole("heading", { name: "根据情景选词" }),
     ).toBeTruthy();
   });
   test("adding a second wave retains old words and allows switching or full review", () => {
@@ -590,12 +590,12 @@ describe("FlashVocab 3.0", () => {
     expect(stored.sourceDeck).toHaveLength(2);
     expect(stored.waves.map((wave) => wave.status)).toEqual(["cold", "active"]);
     openDeck();
-    fireEvent.click(screen.getByRole("button", { name: "练这组" }));
+    fireEvent.click(screen.getByRole("button", { name: "背这组" }));
     expect(currentWordButton().textContent).toBe("alpha");
     openDeck();
-    fireEvent.click(screen.getByRole("button", { name: "全部一起复习" }));
+    fireEvent.click(screen.getByRole("button", { name: "全部复习" }));
     openSettings();
-    expect(screen.getByRole("radio", { name: "刷词+拼写全部" }).checked).toBe(true);
+    expect(screen.getByRole("radio", { name: "认词+拼全部" }).checked).toBe(true);
     closePanel();
     expect(screen.getByRole("progressbar").getAttribute("aria-valuemax")).toBe(
       "2",
@@ -616,12 +616,12 @@ describe("FlashVocab 3.0", () => {
     fireEvent.keyDown(input, { key: "Enter" });
     expect(screen.getByText("认识 0 · 不认识 1")).toBeTruthy();
     expect(screen.queryByText(/模糊/)).toBeNull();
-    expect(screen.getByText("1 个词需要多练，其他词接着巩固。")).toBeTruthy();
-    const details = screen.getByText("看看具体数字").closest("details");
+    expect(screen.getByText("还有 1 个词不熟。")).toBeTruthy();
+    const details = screen.getByText("查看明细").closest("details");
     expect(details.open).toBe(false);
-    fireEvent.click(screen.getByText("看看具体数字"));
+    fireEvent.click(screen.getByText("查看明细"));
     expect(details.open).toBe(true);
-    expect(screen.getByText("待巩固 1 · 未见 0 · 渐稳 0 · 毕业 0")).toBeTruthy();
+    expect(screen.getByText("不熟 1 · 未练 0 · 渐熟 0 · 已掌握 0")).toBeTruthy();
     const [cardId] = createCardIds([alpha]);
     const stored = JSON.parse(window.localStorage.getItem(MASTERY_STORAGE_KEY));
     expect(stored.mastery[cardId].fuzzy).toBe(0);
@@ -632,7 +632,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     openDeck();
     fireEvent.click(screen.getByRole("button", { name: "改名" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "重命名 W1" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "改名 W1" }), {
       target: { value: "Unit 5" },
     });
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
@@ -657,7 +657,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     expect(currentWordButton().textContent).toBe("beta");
     openDeck();
-    fireEvent.click(screen.getByRole("button", { name: "找回毕业词" }));
+    fireEvent.click(screen.getByRole("button", { name: "重新背这些词" }));
     expect(document.querySelector(".undo-toast")).toBeTruthy();
     fireEvent.click(document.querySelector(".undo-toast button"));
     expect(currentWordButton().textContent).toBe("beta");
@@ -670,7 +670,7 @@ describe("FlashVocab 3.0", () => {
     const before = currentWordButton().textContent;
     openPractice("看释义选词");
     expect(
-      screen.getByRole("heading", { name: "选最贴切的词。" }),
+      screen.getByRole("heading", { name: "选最贴切的词" }),
     ).toBeTruthy();
     press("1", "Digit1");
     expect(screen.getByRole("status").textContent).toMatch(/答对了|正确答案/);
@@ -681,7 +681,7 @@ describe("FlashVocab 3.0", () => {
       screen.getByRole("heading", { name: /答对 \d \/ 2/ }),
     ).toBeTruthy();
     expect(screen.getByRole("status").textContent).toMatch(/共 2 题/);
-    fireEvent.click(screen.getByRole("button", { name: "回到刚才的学习" }));
+    fireEvent.click(screen.getByRole("button", { name: "返回学习" }));
     expect(currentWordButton().textContent).toBe(before);
   });
   test.each(["correct", "incorrect", "unknown"])(
@@ -700,7 +700,7 @@ describe("FlashVocab 3.0", () => {
       } else if (selection === "incorrect") {
         fireEvent.click(screen.getByRole("button", { name: /^Beta/ }));
       } else {
-        fireEvent.click(screen.getByRole("button", { name: /我不知道/ }));
+        fireEvent.click(screen.getByRole("button", { name: /不知道/ }));
       }
       const feedback = screen.getByRole("status").textContent;
       expect(feedback).toContain(alpha.meaningZh);
@@ -715,10 +715,10 @@ describe("FlashVocab 3.0", () => {
     press("q", "KeyQ");
     press("q", "KeyQ");
     expect(
-      screen.getByRole("heading", { name: "这一轮练完了。" }),
+      screen.getByRole("heading", { name: "这轮背完了" }),
     ).toBeTruthy();
     expect(screen.queryByRole("textbox", { name: "输入英文拼写" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /再练一轮/ }));
+    fireEvent.click(screen.getByRole("button", { name: /再背一轮/ }));
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
   });
   test.each([
@@ -755,7 +755,7 @@ describe("FlashVocab 3.0", () => {
       expect(screen.queryByText("已有的记忆短句。")).toBeNull();
       expect(screen.getByLabelText("例句")).toBeTruthy();
       fireEvent.click(
-        screen.getByRole("button", { name: "查看词源与对应概念" }),
+        screen.getByRole("button", { name: "词源与易混词" }),
       );
       expect(screen.getByText(alpha.wordOrigin)).toBeTruthy();
       expect(screen.getByText(alpha.relatedWord)).toBeTruthy();
@@ -766,8 +766,8 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     press("e", "KeyE");
     openImport();
-    expect(screen.getByRole("heading", { name: "再加一组词。" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /继续学习/ }));
+    expect(screen.getByRole("heading", { name: "添加新词表" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /返回学习/ }));
     expect(screen.getByText(alpha.meaning)).toBeTruthy();
   });
 
@@ -795,32 +795,32 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     const steps = screen.getByRole("list", { name: "导入步骤" });
     expect(within(steps).getAllByRole("listitem")).toHaveLength(3);
-    expect(within(steps).getByText("放入")).toBeTruthy();
+    expect(within(steps).getByText("导入")).toBeTruthy();
     expect(within(steps).getByText("核对")).toBeTruthy();
     expect(within(steps).getByText("开始")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "单词表在哪？" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "导入你的词表" })).toBeTruthy();
 
     const guide = document.querySelector(".conversion-guide");
-    const sourceTabs = screen.getByRole("group", { name: "词表来源" });
+    const sourceTabs = screen.getByRole("group", { name: "导入方式" });
     expect(guide.compareDocumentPosition(sourceTabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(guide.open).toBe(true);
     expect(guide.querySelector("summary").textContent).toBe("用 AI 整理词表");
-    const privacy = screen.getByRole("button", { name: "数据存放说明" });
+    const privacy = screen.getByRole("button", { name: "数据说明" });
     expect(
       document.getElementById(privacy.getAttribute("aria-describedby")).textContent,
-    ).toContain("只保存在这台设备");
+    ).toContain("仅保存在本机");
     fireEvent.click(privacy);
     expect(privacy.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByRole("tooltip").textContent).toContain("只保存在这台设备");
+    expect(screen.getByRole("tooltip").textContent).toContain("仅保存在本机");
     fireEvent.keyDown(document, { key: "Escape" });
     expect(privacy.getAttribute("aria-expanded")).toBe("false");
     const sources = within(sourceTabs).getAllByRole("button");
     expect(sources.map((button) => button.textContent)).toEqual(["粘贴", "文件"]);
     expect(sources[0].getAttribute("aria-pressed")).toBe("true");
     expect(sources[1].getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getByRole("textbox", { name: "单词表内容" }).placeholder).toBe("把 AI 生成的内容粘贴到这里");
+    expect(screen.getByRole("textbox", { name: "词表内容" }).placeholder).toBe("在此粘贴 AI 回复");
     expect(
-      screen.getByRole("button", { name: /用 24 个示例词试试/ }),
+      screen.getByRole("button", { name: /试用 24 个示例词/ }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: "设置" })).toBeNull();
 
@@ -834,21 +834,21 @@ describe("FlashVocab 3.0", () => {
     saveAssets();
     render(<App />);
     openImport();
-    expect(screen.getByRole("heading", { name: "再加一组词。" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "添加新词表" })).toBeTruthy();
     const guide = document.querySelector(".conversion-guide");
     expect(guide.querySelector("summary").textContent).toBe("用 AI 整理词表");
     expect(guide.open).toBe(true);
-    expect(screen.getByRole("button", { name: "复制给 AI 的话" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "复制提示词" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "DeepSeek" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "ChatGPT" })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: "复制给 AI 的话" }));
+    fireEvent.click(screen.getByRole("button", { name: "复制提示词" }));
     expect(navigator.clipboard.writeText).toHaveBeenLastCalledWith(
       expect.stringContaining("词表文件或文字"),
     );
-    expect(await screen.findByText(/已复制。把它和你的词表一起发给/)).toBeTruthy();
+    expect(await screen.findByText(/已复制，和生词表一起发给/)).toBeTruthy();
 
-    fireEvent.change(screen.getByRole("textbox", { name: "单词表内容" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "词表内容" }), {
       target: {
         value: JSON.stringify([
           { term: "unequivocally", meaningZh: "明确地" },
@@ -856,10 +856,10 @@ describe("FlashVocab 3.0", () => {
         ]),
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "识别单词" }));
-    expect(screen.getByRole("heading", { name: "这些词对吗？" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "识别词表" }));
+    expect(screen.getByRole("heading", { name: "核对词表" })).toBeTruthy();
     expect(screen.getByText(/2 个有中文释义/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "开始练这 2 个词" }));
+    fireEvent.click(screen.getByRole("button", { name: "开始背这 2 个词" }));
     expect(currentWordButton()).not.toBeNull();
   });
 
@@ -934,12 +934,12 @@ describe("FlashVocab 3.0", () => {
         { term: "quit", meaningZh: "停止" },
       ]),
     );
-    expect(screen.getByText("2 个词还没补全资料")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "让 AI 帮忙补全" }));
+    expect(screen.getByText("2 个词缺少部分资料（可跳过）")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "用 AI 补全" }));
     expect(
-      screen.getByRole("heading", { name: "让 AI 帮忙补全" }),
+      screen.getByRole("heading", { name: "用 AI 补全" }),
     ).toBeTruthy();
-    fireEvent.click(screen.getByText("看看这段话"));
+    fireEvent.click(screen.getByText("查看补全提示词"));
     const prompt = screen.getByRole("textbox", { name: "补全提示词" }).value;
     for (const marker of [
       "abandon",
@@ -955,7 +955,7 @@ describe("FlashVocab 3.0", () => {
       expect(prompt).toContain(marker);
     }
     expect(prompt).toContain("JSON");
-    fireEvent.click(screen.getByRole("button", { name: "复制给 AI 的话" }));
+    fireEvent.click(screen.getByRole("button", { name: "复制提示词" }));
     expect(navigator.clipboard.writeText).toHaveBeenLastCalledWith(
       expect.stringContaining("辨析"),
     );
@@ -1024,26 +1024,26 @@ describe("FlashVocab 3.0", () => {
         ]),
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "识别并补全" }));
+    fireEvent.click(screen.getByRole("button", { name: "应用补全" }));
     expect(
-      screen.getByText(/补全了 2 个词的资料，专项练习可以用了/),
+      screen.getByText(/已补全 2 个词，小练习已可用/),
     ).toBeTruthy();
     expect(screen.queryByText(/还没补全资料/)).toBeNull();
     expect(
-      screen.queryByRole("heading", { name: "让 AI 帮忙补全" }),
+      screen.queryByRole("heading", { name: "用 AI 补全" }),
     ).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /开始练这 2 个词/ }));
+    fireEvent.click(screen.getByRole("button", { name: /开始背这 2 个词/ }));
     expect(currentWordButton()).toBeTruthy();
     for (const [label, heading] of [
-      ["看释义选词", "选最贴切的词。"],
-      ["看情景选词", "根据情景选词。"],
-      ["填搭配", "从词库找回搭配。"],
-      ["辨析近义词", "这次更接近哪个词？"],
+      ["看释义选词", "选最贴切的词"],
+      ["看情景选词", "根据情景选词"],
+      ["填搭配", "选出正确搭配"],
+      ["辨析易混词", "选更合适的词"],
     ]) {
       openPractice(label);
       expect(screen.getByRole("heading", { name: heading })).toBeTruthy();
       expect(screen.getByRole("group", { name: "选择答案" })).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "回到刚才的学习" }));
+      fireEvent.click(screen.getByRole("button", { name: "返回学习" }));
     }
   });
 
@@ -1055,7 +1055,7 @@ describe("FlashVocab 3.0", () => {
         { term: "quit", meaningZh: "停止" },
       ]),
     );
-    fireEvent.click(screen.getByRole("button", { name: "让 AI 帮忙补全" }));
+    fireEvent.click(screen.getByRole("button", { name: "用 AI 补全" }));
     fireEvent.change(screen.getByRole("textbox", { name: "AI 回复" }), {
       target: {
         value: JSON.stringify([
@@ -1073,10 +1073,10 @@ describe("FlashVocab 3.0", () => {
         ]),
       },
     });
-    fireEvent.click(screen.getByRole("button", { name: "识别并补全" }));
-    expect(screen.getByText(/还有 2 个词没补完/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "应用补全" }));
+    expect(screen.getByText(/还差 2 个/)).toBeTruthy();
     expect(
-      screen.getByRole("heading", { name: "让 AI 帮忙补全" }),
+      screen.getByRole("heading", { name: "用 AI 补全" }),
     ).toBeTruthy();
   });
 
@@ -1096,7 +1096,7 @@ describe("FlashVocab 3.0", () => {
     expect(screen.queryByText("Alpha is here.")).toBeNull();
     expect(screen.queryByText(alpha.relatedWord)).toBeNull();
     expect(screen.queryByText(alpha.wordOrigin)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "查看词源与对应概念" }));
+    fireEvent.click(screen.getByRole("button", { name: "词源与易混词" }));
     expect(screen.getByText(alpha.wordOrigin)).toBeTruthy();
   });
 
@@ -1121,7 +1121,7 @@ describe("FlashVocab 3.0", () => {
     speakMock.mockClear();
     speakMock.mockImplementation(() => {
       summaryWasVisibleAtSpeech = Boolean(
-        screen.queryByRole("heading", { name: "这一轮练完了。" }),
+        screen.queryByRole("heading", { name: "这轮背完了" }),
       );
     });
     press("Enter", "Enter");
@@ -1144,17 +1144,17 @@ describe("FlashVocab 3.0", () => {
     expect(window.speechSynthesis.speak.mock.calls.at(-1)[0].text).toBe(
       "Alpha",
     );
-    expect(screen.getByText(/没拼对/)).toBeTruthy();
+    expect(screen.getByText(/正确答案/)).toBeTruthy();
     expect(screen.getByText("Alpha", { selector: "strong" })).toBeTruthy();
 
     fireEvent.change(input, { target: { value: "Alpha" } });
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
-    expect(screen.getByText(/已经改正/)).toBeTruthy();
+    expect(screen.getByText(/已拼对/)).toBeTruthy();
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
     expect(
-      screen.getByRole("heading", { name: "这一轮练完了。" }),
+      screen.getByRole("heading", { name: "这轮背完了" }),
     ).toBeTruthy();
-    expect(screen.getByText("首次写对 0 · 需重拼 1")).toBeTruthy();
+    expect(screen.getByText("写对 0 · 拼错 1")).toBeTruthy();
     press("Enter", "Enter");
     expect(screen.getByRole("progressbar", { name: /认词进度/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
@@ -1168,7 +1168,7 @@ describe("FlashVocab 3.0", () => {
     expect(input.value).toBe("");
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
     expect(input.value).toBe("");
-    expect(screen.getByText(/没拼对/)).toBeTruthy();
+    expect(screen.getByText(/正确答案/)).toBeTruthy();
     expect(screen.getByText("Alpha", { selector: "strong" })).toBeTruthy();
     expect(window.speechSynthesis.speak.mock.calls.at(-1)[0].text).toBe(
       "Alpha",
@@ -1176,7 +1176,7 @@ describe("FlashVocab 3.0", () => {
 
     fireEvent.change(input, { target: { value: "Alpha" } });
     fireEvent.keyDown(input, { key: "Enter", code: "Enter" });
-    expect(screen.getByText(/已经改正/)).toBeTruthy();
+    expect(screen.getByText(/已拼对/)).toBeTruthy();
   });
 
   test("spelling uses a native input and pause preserves the single queue", () => {
@@ -1187,7 +1187,7 @@ describe("FlashVocab 3.0", () => {
     fireEvent.keyDown(input, { key: "Escape", code: "Escape" });
 
     expect(
-      screen.getByRole("heading", { name: "拼写暂停。" }),
+      screen.getByRole("heading", { name: "拼写已暂停" }),
     ).toBeTruthy();
     press("Enter", "Enter");
     input = screen.getByRole("textbox", { name: "输入英文拼写" });
@@ -1203,21 +1203,21 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     openImport();
     fireEvent.click(screen.getByRole("button", { name: "粘贴" }));
-    const paste = screen.getByRole("textbox", { name: "单词表内容" });
+    const paste = screen.getByRole("textbox", { name: "词表内容" });
 
     fireEvent.change(paste, { target: { value: "not a deck" } });
-    fireEvent.click(screen.getByRole("button", { name: "识别单词" }));
-    expect(screen.getByRole("alert").textContent).toContain("内容没有完整识别");
+    fireEvent.click(screen.getByRole("button", { name: "识别词表" }));
+    expect(screen.getByRole("alert").textContent).toContain("格式未识别");
     expect(screen.getByRole("alert").textContent).not.toContain("JSON");
     expect(document.querySelector(".import-view")).toBeTruthy();
 
     fireEvent.change(paste, {
       target: { value: JSON.stringify([{ ...beta, extraField: "preserved" }]) },
     });
-    fireEvent.click(screen.getByRole("button", { name: "识别单词" }));
-    fireEvent.click(screen.getByRole("button", { name: /开始练这/ }));
+    fireEvent.click(screen.getByRole("button", { name: "识别词表" }));
+    fireEvent.click(screen.getByRole("button", { name: /开始背这/ }));
     expect(screen.getByRole("button", { name: "beta" })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "撤销新增词表" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "撤销新增" })[0]);
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
 
     await waitFor(() => {
@@ -1233,16 +1233,16 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     press("Delete", "Delete");
     expect(
-      screen.getByRole("heading", { name: "所有词都已移出。" }),
+      screen.getByRole("heading", { name: "所有词都已移出" }),
     ).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^撤销/ })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "撤销移出单词" }));
+    fireEvent.click(screen.getByRole("button", { name: "撤销移出" }));
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
 
     press("Delete", "Delete");
-    fireEvent.click(screen.getByRole("button", { name: "打开管理" }));
+    fireEvent.click(screen.getByRole("button", { name: "管理词表" }));
     fireEvent.click(screen.getByRole("button", { name: "找回" }));
-    fireEvent.click(screen.getByRole("button", { name: "关闭管理面板" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭面板" }));
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
   });
 
@@ -1271,12 +1271,12 @@ describe("FlashVocab 3.0", () => {
     startSingleCardSpelling();
 
     openDeck();
-    fireEvent.click(screen.getByText("重新开始"));
-    fireEvent.click(screen.getByRole("button", { name: "重置学习进度" }));
+    fireEvent.click(screen.getByText("重置与示例"));
+    fireEvent.click(screen.getByRole("button", { name: "重置进度" }));
     fireEvent.click(screen.getByRole("button", { name: "确认重置" }));
     closePanel();
     expect(screen.getByRole("button", { name: "alpha" })).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "撤销重置进度" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "撤销重置" })[0]);
     expect(screen.getByRole("textbox", { name: "输入英文拼写" })).toBeTruthy();
     openDeck();
     expect(screen.getByText("Beta")).toBeTruthy();
@@ -1343,10 +1343,10 @@ describe("FlashVocab 3.0", () => {
       press(key, code);
       expect(screen.getByTestId("study-answer")).toBeTruthy();
       if (key === "e") {
-        expect(screen.queryByRole("button", { name: /忘记了/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /记错了/ })).toBeNull();
       } else {
         expect(
-          screen.getByRole("button", { name: /忘记了/ }),
+          screen.getByRole("button", { name: /记错了/ }),
         ).toBeTruthy();
       }
       speech = window.speechSynthesis.speak.mock.calls.map(
@@ -1401,7 +1401,7 @@ describe("FlashVocab 3.0", () => {
     enableAutomaticPronunciation();
     const firstTerm = window.speechSynthesis.speak.mock.calls.at(-1)[0].text;
     press("q", "KeyQ");
-    expect(screen.getByRole("button", { name: /忘记了/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /记错了/ })).toBeTruthy();
     press("e", "KeyE");
     const nextTerm = window.speechSynthesis.speak.mock.calls.at(-1)[0].text;
     expect(nextTerm).not.toBe(firstTerm);
@@ -1417,7 +1417,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     openSettings();
-    const toggle = screen.getByRole("switch", { name: /自动读单词/ });
+    const toggle = screen.getByRole("switch", { name: /自动朗读/ });
     expect(toggle.checked).toBe(false);
     fireEvent.click(toggle);
     closePanel();
@@ -1425,19 +1425,19 @@ describe("FlashVocab 3.0", () => {
     press("q", "KeyQ");
     expect(window.speechSynthesis.speak).toHaveBeenCalledTimes(1);
     openSettings();
-    fireEvent.click(screen.getByRole("switch", { name: /自动读单词/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /自动朗读/ }));
     closePanel();
     window.speechSynthesis.speak.mockClear();
     window.speechSynthesis.cancel.mockClear();
     fireEvent.click(
-      screen.getByRole("button", { name: "播放 Alpha 的美式发音" }),
+      screen.getByRole("button", { name: "播放 Alpha 美式发音" }),
     );
     expect(window.speechSynthesis.speak).toHaveBeenCalledTimes(1);
     expect(window.speechSynthesis.cancel).not.toHaveBeenCalled();
 
     window.speechSynthesis.speaking = true;
     fireEvent.click(
-      screen.getByRole("button", { name: "播放 Alpha 的美式发音" }),
+      screen.getByRole("button", { name: "播放 Alpha 美式发音" }),
     );
     expect(window.speechSynthesis.cancel).toHaveBeenCalled();
   });
@@ -1449,7 +1449,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     const replay = screen.getByRole("button", { name: /播放 Alpha/ });
     fireEvent.click(replay);
-    const missingVoice = screen.getByText(/没有找到英语语音/);
+    const missingVoice = screen.getByText(/未找到英语语音/);
     expect(missingVoice.className).toBe("pronunciation-notice");
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     getVoices.mockReturnValue([{ lang: "en-GB", name: "British English" }]);
@@ -1457,18 +1457,18 @@ describe("FlashVocab 3.0", () => {
     let utterance = window.speechSynthesis.speak.mock.calls.at(-1)[0];
     expect(utterance.lang).toBe("en-GB");
     act(() => utterance.onerror({ error: "audio-busy" }));
-    expect(screen.getByText(/发音未能播放/).className).toBe(
+    expect(screen.getByText(/播放失败/).className).toBe(
       "pronunciation-notice",
     );
     fireEvent.click(replay);
     utterance = window.speechSynthesis.speak.mock.calls.at(-1)[0];
     act(() => utterance.onstart());
     expect(replay.classList.contains("is-speaking")).toBe(true);
-    expect(screen.getByText("正在播放美式发音。")).toBeTruthy();
+    expect(screen.getByText("正在播放美式发音")).toBeTruthy();
     expect(screen.queryByText("正在播放。")).toBeNull();
     act(() => utterance.onend());
     expect(replay.classList.contains("is-speaking")).toBe(false);
-    expect(screen.queryByText("正在播放美式发音。")).toBeNull();
+    expect(screen.queryByText("正在播放美式发音")).toBeNull();
     getVoices.mockReturnValue([{ lang: "en-US", name: "Test US Voice" }]);
   });
 
@@ -1483,7 +1483,7 @@ describe("FlashVocab 3.0", () => {
     expect(replay.classList.contains("is-speaking")).toBe(true);
     act(() => vi.advanceTimersByTime(4000));
     expect(replay.classList.contains("is-speaking")).toBe(false);
-    expect(screen.getByText(/发音未能播放/)).toBeTruthy();
+    expect(screen.getByText(/播放失败/)).toBeTruthy();
     vi.useRealTimers();
   });
 
@@ -1509,7 +1509,7 @@ describe("FlashVocab 3.0", () => {
 
     openSettings();
     expect(screen.getByRole("radio", { name: "跟随系统" }).checked).toBe(true);
-    fireEvent.click(screen.getByRole("radio", { name: "亮色" }));
+    fireEvent.click(screen.getByRole("radio", { name: "浅色" }));
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
     first.unmount();
@@ -1517,8 +1517,8 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     expect(document.documentElement.dataset.theme).toBe("light");
     openSettings();
-    expect(screen.getByRole("radio", { name: "亮色" }).checked).toBe(true);
-    fireEvent.click(screen.getByRole("radio", { name: "暗色" }));
+    expect(screen.getByRole("radio", { name: "浅色" }).checked).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "深色" }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
   });
@@ -1530,7 +1530,7 @@ describe("FlashVocab 3.0", () => {
 
     enableSpelling();
     const speaker = screen.getByRole("button", {
-      name: "播放 Alpha 的美式发音",
+      name: "播放 Alpha 美式发音",
     });
     speaker.focus();
     fireEvent.click(speaker, { detail: 1 });
@@ -1540,7 +1540,7 @@ describe("FlashVocab 3.0", () => {
     press("q", "KeyQ");
     expect(screen.getByText(alpha.meaning)).toBeTruthy();
     const insightButton = screen.getByRole("button", {
-      name: "查看词源与对应概念",
+      name: "词源与易混词",
     });
     insightButton.focus();
     fireEvent.click(insightButton, { detail: 1 });
@@ -1573,8 +1573,8 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     act(() => vi.advanceTimersByTime(2500));
     fireEvent.click(screen.getByRole("button", { name: "词表", exact: true }));
-    expect(screen.getByRole("dialog", { name: "我的词表" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "关闭管理面板" }));
+    expect(screen.getByRole("dialog", { name: "词表" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "关闭面板" }));
     act(() => vi.advanceTimersByTime(2500));
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(screen.getByRole("dialog", { name: "设置" })).toBeTruthy();
@@ -1596,7 +1596,7 @@ describe("FlashVocab 3.0", () => {
     expect(document.querySelector(".undo-button")).toBeNull();
     act(() => vi.advanceTimersByTime(1));
     expect(document.querySelector(".undo-toast")).toBeNull();
-    expect(screen.getByRole("button", { name: "撤销移出单词" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "撤销移出" })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: /^撤销/ })).toHaveLength(1);
     expect(document.activeElement).toBe(document.querySelector(".undo-button"));
   });
@@ -1616,31 +1616,31 @@ describe("FlashVocab 3.0", () => {
 
     openDeck();
     expect(screen.getByRole("button", { name: /添加新词表/ })).toBeTruthy();
-    expect(screen.getByText("所有词表")).toBeTruthy();
+    expect(screen.getByText("全部词表")).toBeTruthy();
     closePanel();
 
     openSettings();
-    expect(screen.getByRole("heading", { name: "练习方式" })).toBeTruthy();
-    expect(screen.queryByText("所有词表")).toBeNull();
+    expect(screen.getByRole("heading", { name: "背词方式" })).toBeTruthy();
+    expect(screen.queryByText("全部词表")).toBeNull();
     closePanel();
 
-    fireEvent.click(screen.getByRole("button", { name: "帮助" }));
+    fireEvent.click(screen.getByRole("button", { name: "操作速查" }));
     expect(screen.getByRole("dialog", { name: "操作速查" })).toBeTruthy();
-    expect(screen.getByText("键盘")).toBeTruthy();
-    expect(screen.getByText("答案页 Q 下一个 · E 改判为不认识并前进")).toBeTruthy();
+    expect(screen.getByText("快捷键")).toBeTruthy();
+    expect(screen.getByText("Q 下一个 · E 记错了（原选认识时）")).toBeTruthy();
     closePanel();
     openSettings();
     fireEvent.click(screen.getByText("进阶"));
-    fireEvent.click(screen.getByRole("switch", { name: /认识的词直接前进/ }));
+    fireEvent.click(screen.getByRole("switch", { name: /认识直接下一词/ }));
     closePanel();
-    fireEvent.click(screen.getByRole("button", { name: "帮助" }));
-    expect(screen.getByText(/按 Q 直接到下一词/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "操作速查" }));
+    expect(screen.getByText(/按 Q 直接下一词/)).toBeTruthy();
   });
 
   test("the panel contains Tab focus instead of sending it behind the overlay", () => {
     saveAssets();
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "帮助" }));
+    fireEvent.click(screen.getByRole("button", { name: "操作速查" }));
     const dialog = screen.getByRole("dialog", { name: "操作速查" });
     const buttons = screen
       .getAllByRole("button")
@@ -1653,9 +1653,9 @@ describe("FlashVocab 3.0", () => {
   });
 
   test.each([
-    ["词表", "我的词表"],
+    ["词表", "词表"],
     ["设置", "设置"],
-    ["帮助", "操作速查"],
+    ["操作速查", "操作速查"],
   ])(
     "%s panel trigger releases focus after Esc so Q keeps learning",
     async (triggerName, dialogName) => {

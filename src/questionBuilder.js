@@ -82,7 +82,7 @@ export const buildWordBank = ({ entry, sourceDeck, extraDeck = [], extraCount = 
     kind: "bank", prompt, answer: entry.term,
     options: shuffled([...current.values(), ...distractors], random),
     extraCount: distractors.length,
-    explanation: `${example.sentence}\n空缺搭配：${example.focus}`,
+    explanation: `${example.sentence}\n搭配：${example.focus}`,
   };
 };
 

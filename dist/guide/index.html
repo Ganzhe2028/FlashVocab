@@ -4,25 +4,25 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>闪词怎么用：把老师发的单词表变成三分钟练习｜闪词 FlashVocab</title>
-    <meta name="description" content="闪词使用说明：适合哪些场景、怎么导入 JSON 词表、键盘快捷键、错词加练和专项练习怎么用，以及词表数据保存在哪里。" />
+    <title>闪词怎么用：三分钟把单词表变成练习｜闪词 FlashVocab</title>
+    <meta name="description" content="闪词使用说明：适合场景、JSON 词表导入、快捷键、错词复习、四种小练习与本地数据说明。" />
     <link rel="canonical" href="https://bdc.isaacbao.cn/guide/" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#f7f2e9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121918" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="闪词 FlashVocab" />
-    <meta property="og:title" content="闪词怎么用：把老师发的单词表变成三分钟练习" />
-    <meta property="og:description" content="从导入词表到认词、拼写和专项练习，一份写给第一次用闪词的人的说明。" />
+    <meta property="og:title" content="闪词怎么用：三分钟把单词表变成练习" />
+    <meta property="og:description" content="从导入词表到认词、拼写和小练习，一份面向新用户的闪词使用说明。" />
     <meta property="og:url" content="https://bdc.isaacbao.cn/guide/" />
     <meta property="og:image" content="https://bdc.isaacbao.cn/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="闪词：把单词表丢进来，三分钟开始背单词" />
+    <meta property="og:image:alt" content="闪词：把单词表放进来，三分钟开始背" />
     <meta property="og:locale" content="zh_CN" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="闪词怎么用：把老师发的单词表变成三分钟练习" />
-    <meta name="twitter:description" content="从导入词表到认词、拼写和专项练习，一份写给第一次用闪词的人的说明。" />
+    <meta name="twitter:title" content="闪词怎么用：三分钟把单词表变成练习" />
+    <meta name="twitter:description" content="从导入词表到认词、拼写和小练习，一份面向新用户的闪词使用说明。" />
     <meta name="twitter:image" content="https://bdc.isaacbao.cn/og.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
@@ -35,8 +35,8 @@
             "@type": "WebPage",
             "@id": "https://bdc.isaacbao.cn/guide/#webpage",
             "url": "https://bdc.isaacbao.cn/guide/",
-            "name": "闪词怎么用：把老师发的单词表变成三分钟练习",
-            "description": "闪词使用说明：适合哪些场景、怎么导入 JSON 词表、键盘快捷键、错词加练和专项练习怎么用，以及词表数据保存在哪里。",
+            "name": "闪词怎么用：三分钟把单词表变成练习",
+            "description": "闪词使用说明：适合场景、JSON 词表导入、快捷键、错词复习、四种小练习与本地数据说明。",
             "inLanguage": "zh-CN",
             "isPartOf": { "@id": "https://bdc.isaacbao.cn/#website" }
           },
@@ -53,37 +53,37 @@
               {
                 "@type": "Question",
                 "name": "闪词免费吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "免费。闪词是纯静态网页，没有账号体系，也没有需要付费解锁的功能。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "免费，无账号体系，无付费功能。" }
               },
               {
                 "@type": "Question",
-                "name": "用闪词要注册或者装 App 吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "都不用。打开网页就能导入词表开始背，词表和进度只保存在当前浏览器。" }
+                "name": "需要注册或安装 App 吗？",
+                "acceptedAnswer": { "@type": "Answer", "text": "都不用，打开网页即可使用。" }
               },
               {
                 "@type": "Question",
-                "name": "我的词表会被上传吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "不会。词表、移出记录和掌握度都保存在这台设备的浏览器本地存储里，没有服务器存档。页面里复制提示词交给 AI 的补全完全由你手动操作，闪词不会自动上传；进阶补全需要你自己填 DeepSeek API key，只有你发起请求时才会把缺失的字段发给 DeepSeek。" }
+                "name": "词表会被上传吗？",
+                "acceptedAnswer": { "@type": "Answer", "text": "不会自动上传，数据仅保存在本机浏览器。导入时的 AI 整理需你手动复制发送；词表面板里的 DeepSeek 自动补全需你自填 API key，且仅在你点击开始补全时发送补全所需的词条资料。" }
               },
               {
                 "@type": "Question",
                 "name": "支持 Word、Excel、PDF 吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "闪词的导入只接受 .json 文件或纯 JSON 数组。Word、Excel、Markdown、PDF 等材料先用页面里的「复制给 AI 的话」复制提示词，交给任意 AI 转成 JSON 数组，再粘贴回来导入。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "导入直接读取 .json 文件。Word、Excel、PDF 等词表可用首页「用 AI 整理词表」的提示词交给任意 AI 整理后粘贴导入。" }
               },
               {
                 "@type": "Question",
                 "name": "手机上能用吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "能用，页面适配窄屏。闪词以键盘操作为主，手机上没有外接键盘时，用页面上的按钮也可以完成认词、拼写和练习。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "可以。虽然以键盘操作为主，但手机端也适配了窄屏，点击按钮即可完成全部操作。" }
               },
               {
                 "@type": "Question",
-                "name": "换电脑或清理浏览器数据后词表还在吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "不在。数据只在当前浏览器里，换设备、换浏览器或清理站点数据都会丢失。词表面板提供 JSON 导出，重要词表建议导出一份备份。" }
+                "name": "换电脑或清理浏览器后词表还在吗？",
+                "acceptedAnswer": { "@type": "Answer", "text": "不在。数据仅保存在当前浏览器，重要词表建议导出 JSON 备份。" }
               },
               {
                 "@type": "Question",
                 "name": "能导出词表吗？",
-                "acceptedAnswer": { "@type": "Answer", "text": "能。词表面板可以导出 JSON，导出的文件可以直接再导入闪词，也可以留作备份。" }
+                "acceptedAnswer": { "@type": "Answer", "text": "可以。在「词表」面板支持导出 JSON（用于备份和再导入）和 Markdown（用于阅读）。" }
               }
             ]
           }
@@ -304,134 +304,131 @@
 
     <main id="main">
       <p class="eyebrow">使用说明</p>
-      <h1>闪词怎么用：把老师发的单词表变成三分钟练习</h1>
-      <p class="lead">闪词是一个在浏览器里背单词的网页，为「老师今天发了单词表，明天就考」这种场景做的。下面这份说明讲清楚它在哪些情况下好用、词表怎么放进来、背的时候按什么键，以及数据存在哪里。</p>
+      <h1>闪词怎么用：三分钟把单词表变成练习</h1>
+      <p class="lead">闪词是一个在浏览器里背单词的工具，专为「老师发了词表、近期要默写或小测」设计。下面讲清怎么导入词表、怎么用键盘背词，以及数据保存在哪。</p>
 
       <nav class="toc" aria-label="本页目录">
         <p>本页目录</p>
         <ol>
-          <li><a href="#why">闪词适合什么场景</a></li>
-          <li><a href="#import">三步把词表放进来</a></li>
-          <li><a href="#format">词表格式：一个 JSON 数组</a></li>
-          <li><a href="#keys">背的时候手不用离开键盘</a></li>
-          <li><a href="#review">答错的词会自己回来</a></li>
-          <li><a href="#practice">结算页和四种专项练习</a></li>
-          <li><a href="#waves">多份词表怎么管</a></li>
-          <li><a href="#data">数据存在哪里</a></li>
+          <li><a href="#why">适合什么场景</a></li>
+          <li><a href="#import">三步导入词表</a></li>
+          <li><a href="#format">词表格式（JSON 数组）</a></li>
+          <li><a href="#keys">快捷键操作</a></li>
+          <li><a href="#review">错词怎么复习</a></li>
+          <li><a href="#practice">结算与四种小练习</a></li>
+          <li><a href="#waves">管理多份词表</a></li>
+          <li><a href="#data">数据保存在哪</a></li>
           <li><a href="#faq">常见问题</a></li>
         </ol>
       </nav>
 
-      <h2 id="why">闪词适合什么场景</h2>
-      <p>临时小测通常长这样：老师发一份 Word 或 Excel，二三十个词，明天上课默写，考完这一组基本就不再碰。用完整的学习 App 背太重，用纸背又记不住哪些词错过。</p>
-      <p>闪词只做这一件事：你把这份词表放进去，它排好一次能背完的练习；考完把这一组收起来，期末再一起复习。适合这些情况：</p>
+      <h2 id="why">适合什么场景</h2>
+      <p>老师发来二三十个词的 Word 或 Excel，明天就要默写。用完整的背词 App 太重，看纸质表又记不住哪些词没背熟。</p>
+      <p>闪词只做一件事：把词表导进来，马上开始背；考完把这组词收起来，期末再一起复习。适合：</p>
       <ul>
-        <li>课堂临时小测、默写，词表只有二三十个词。</li>
-        <li>每学期积累了好几份词表，想按词表分组复习。</li>
-        <li>不想注册账号、不想装 App，打开网页就想开始。</li>
-        <li>习惯用键盘过词，一个词两三个键。</li>
+        <li>课堂默写、小测，一次背二三十个词。</li>
+        <li>一学期攒了多份词表，需要分组管理或合并总复习。</li>
+        <li>不想注册账号、不想装 App，打开网页就用。</li>
+        <li>习惯用键盘快速过词。</li>
       </ul>
 
-      <h2 id="import">三步把词表放进来</h2>
-      <p>第一次打开闪词是三步向导，每一步只做一个决定。</p>
+      <h2 id="import">三步导入词表</h2>
+      <p>首次打开是三步向导：导入 → 核对 → 开始。</p>
       <figure>
-        <img src="/guide/images/import.png" alt="闪词首次打开的三步向导：放入、核对、开始" width="960" height="600" loading="lazy" />
-        <figcaption>首次打开：放入 → 核对 → 开始。</figcaption>
+        <img src="/guide/images/import.png" alt="闪词导入向导：导入、核对、开始" width="960" height="600" loading="lazy" />
+        <figcaption>导入 → 核对 → 开始</figcaption>
       </figure>
-      <h3>1 放入</h3>
-      <p>页面默认展开「用 AI 整理词表」：先复制提示词，和你的 Word 词表一起发给 DeepSeek 或 ChatGPT，再把 AI 生成的内容复制回来，贴到下面。默认是粘贴；点「文件」会立即打开系统文件选择器，也可以拖入 <code>.json</code> 文件。发送材料和复制结果都由你手动完成。</p>
+      <h3>1 导入</h3>
+      <p>页面默认展开「用 AI 整理词表」：点「复制提示词」，和你的生词表一起发给 DeepSeek 或 ChatGPT，再把 AI 的回复粘贴到下面。如果已有 <code>.json</code> 词表，点「文件」选择或直接拖入即可。发送词表和粘贴回复均由你手动完成。</p>
       <h3>2 核对</h3>
-      <p>先看一眼识别结果：多少个词、多少个有中文释义、前五个词长什么样，缺中文或英文释义会直接标明。有词缺资料时，这一页会多出一行「N 个词还没补全资料 · 让 AI 帮忙补全」。补全是可选项，不补也能直接开始练。</p>
+      <p>核对总词数、释义和前五个词预览，缺中英文释义会直接标出。缺资料时可点「用 AI 补全」，也可以跳过直接开始背。</p>
       <h3>3 开始</h3>
-      <p>确认后点「开始练这 N 个词」，直接进入认词，不用再点一次确认。新词表第一张卡会提醒你先在心里想一想，第一次选择后提示和导入通知就会收起。</p>
+      <p>确认后点「开始背这 N 个词」直接进入认词。首张卡会提示先想意思再做选择，选完即收起。</p>
 
-      <h2 id="format">词表格式：一个 JSON 数组</h2>
-      <p>闪词的导入边界只接受一个 JSON 数组：可以直接粘数组，也可以粘外面包了一层 <code>```json</code> 的代码块，代码块以外的说明文字会被拒绝。每个词条必须有 <code>term</code>，并且 <code>meaning</code>（英文释义）和 <code>meaningZh</code>（中文释义）至少填一个。</p>
-      <p>可选的字段包括词性、音节、注音、词源、对应词、例句和练习情景。例句写成 <code>{ "sentence": "...", "focus": "..." }</code>，其中 <code>focus</code> 必须原样出现在 <code>sentence</code> 里，它决定认词页高亮哪个搭配。AI 转换提示词还会要求例句与重点包含词条的精确原形字符串，辨析答案只能属于目标词和对应词这一对。</p>
+      <h2 id="format">词表格式（JSON 数组）</h2>
+      <p>闪词导入支持标准 JSON 数组（可直接粘贴，也可带外层 <code>```json</code> 代码块，不要夹带多余文字）。每个词必须包含 <code>term</code>，以及 <code>meaning</code>（英文释义）或 <code>meaningZh</code>（中文释义）至少一项。</p>
+      <p>词性、音节、注音、词源、易混词、例句和对比情景均为可选项。例句格式为 <code>{ "sentence": "...", "focus": "..." }</code>，<code>focus</code> 须原样出现在 <code>sentence</code> 中，用于在认词页高亮搭配。</p>
       <div class="callout">
-        <p>字段名必须用模板里的写法：<code>term</code>、<code>meaning</code>、<code>meaningZh</code> 等。写成 <code>word</code>、<code>definition</code> 这类别名会被拒绝，并指出是第几个词条。格式错误时整批不导入，不会悄悄丢词。页面会用人话说明问题，点「复制给 AI 重改」可以带上原回复和问题，让 AI 修正后再贴回来。</p>
+        <p>字段名必须与模板一致（不支持 <code>word</code>、<code>definition</code> 等别名）。如果格式有误，整批不会导入，页面会标出具体位置，点「复制给 AI 重改」即可让 AI 修正后重新粘贴。</p>
       </div>
-      <p>页面提供固定模板和「复制给 AI 的话」提示词，照着填或者交给 AI 转都可以。字段校验和提示词都在导入页第 1 步。</p>
 
-      <h2 id="keys">背的时候手不用离开键盘</h2>
+      <h2 id="keys">快捷键操作</h2>
       <figure>
-        <img src="/guide/images/study.png" alt="认词页：中文释义用大字在上，英文释义和例句在下" width="960" height="600" loading="lazy" />
-        <figcaption>认词只问一件事：这个词你认不认识。按 Q 或 E 都会展开答案。</figcaption>
+        <img src="/guide/images/study.png" alt="认词页布局：中文释义在上，英文释义和例句在下" width="960" height="600" loading="lazy" />
+        <figcaption>按 Q 或 E 都会展开答案。</figcaption>
       </figure>
-      <p>认词页只问一件事：这个词你认不认识。按 <kbd>Q</kbd> 或 <kbd>E</kbd> 都会展开答案——中文释义用大字在上，英英释义用小字在下，再下面是例句，词源和对应概念折叠着，想看再点。答案页不用换手：<kbd>Q</kbd> 继续下一词，<kbd>E</kbd> 把这次判断改判成不认识。操作按钮固定在进度条上方。如果内容下沿有渐隐，可以向下滚动看完例句和词源。</p>
+      <p>认词页只问一个问题：认不认识这个词。按 <kbd>Q</kbd> 或 <kbd>E</kbd> 都会展开答案——中文释义在上，英文释义和例句在下，词源与易混词默认折叠。答案页按 <kbd>Q</kbd> 进入下一词，原选“认识”时按 <kbd>E</kbd> 可改判“记错了”。</p>
       <table>
-        <caption>认词和拼写阶段的常用键位。</caption>
+        <caption>常用快捷键</caption>
         <thead>
           <tr><th scope="col">按键</th><th scope="col">作用</th></tr>
         </thead>
         <tbody>
-          <tr><td><kbd>Q</kbd></td><td>认识；答案页按它继续</td></tr>
-          <tr><td><kbd>E</kbd></td><td>不认识；答案页按它改判成不认识</td></tr>
+          <tr><td><kbd>Q</kbd></td><td>认识；答案页继续下一词</td></tr>
+          <tr><td><kbd>E</kbd></td><td>不认识；答案页改判「记错了」</td></tr>
           <tr><td><kbd>←</kbd></td><td>回看上一个词</td></tr>
-          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>把这个词移出当前词表</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>移出词表</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>暂停拼写</td></tr>
         </tbody>
       </table>
-      <p>默认选中「刷词+拼写错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。</p>
-      <p>拼写阶段用真实的输入框：提交空答案或答错会记一次不认识并清空输入，需要重新打对。练习阶段用数字键选答案，<kbd>N</kbd> 进入下一题。</p>
+      <p>默认模式为「认词+拼错词」，每轮只拼刚标为不认识的词。拼写时直接空按 <kbd>Enter</kbd> 可看答案；拼错后需照着重新拼对。小练习用数字键选答案，按 <kbd>N</kbd> 下一题。</p>
 
-      <h2 id="review">答错的词会自己回来</h2>
+      <h2 id="review">错词怎么复习</h2>
       <ul>
-        <li>第一遍标「不认识」的词，这一轮里会<strong>多考两次</strong>，通常隔三张卡再出现。</li>
-        <li>同一个词<strong>连续两轮都答对</strong>，会<strong>歇一整轮</strong>（下一轮先不出现），再下一轮回来；回来还答对就继续歇，答错就回到正常队列。</li>
-        <li><strong>连续三次</strong>独立答对，这个词毕业，从认词里消失。毕业的词还能在词表里找回来。</li>
+        <li>标为「不认识」的词，本轮会<strong>多出现两次</strong>（通常隔三张卡）。</li>
+        <li>连续两轮答对的词会<strong>跳过一轮</strong>再考；连续三次独立答对即标记为<strong>已掌握</strong>，不再出现在认词中（随时可在词表面板重新找回）。</li>
       </ul>
-      <p>每一轮结束会有一张结算页，先显示「认识 X · 不认识 Y」，掌握情况只有一句概况，具体数字想看再展开。接下来可以「再练一轮」、做「小练习」，或点「换一组词」直接打开词表面板；关闭面板后仍回到这张结算页。</p>
+      <p>每轮结束后进入结算页，展示本轮认词与拼写结果。你可以直接「再背一轮」、做「小练习」，或点「切换词表」。</p>
 
-      <h2 id="practice">结算页和四种专项练习</h2>
-      <p>专项练习从结算页或词表面板的「专项练习」进入，共有四种：</p>
+      <h2 id="practice">结算与四种小练习</h2>
+      <p>小练习可从结算页或词表面板进入，共四种：</p>
       <ul>
-        <li><strong>看释义选词：</strong>给出中文或英文释义，从几个词里选出对应的那个。</li>
-        <li><strong>看情景选词：</strong>给一句英文情景，选出最合适的词。</li>
-        <li><strong>填搭配：</strong>补全例句里的重点搭配。</li>
-        <li><strong>辨析近义词：</strong>在容易混的一对词里，按情景选出正确的那个。</li>
+        <li><strong>看释义选词：</strong>根据释义选出对应单词。</li>
+        <li><strong>看情景选词：</strong>根据英文语境选词。</li>
+        <li><strong>填搭配：</strong>补全例句中的重点搭配。</li>
+        <li><strong>辨析易混词：</strong>在易混词对中按情景二选一。</li>
       </ul>
-      <p>题目在进入时才生成，选项每次重新打乱。词表缺某类材料时，对应的练习会提示还缺什么，而不是出一张空题。</p>
+      <p>题目每次进入时随机生成；若词表缺少对应资料，页面会提示缺什么，用 AI 补全即可。</p>
 
-      <h2 id="waves">多份词表怎么管</h2>
-      <p>每次导入一张词表就是一个分组，旧的词表会先收起来，随时能在词表面板里切回来。词表面板还能改名、收起当前词表、把之前所有词表一起放出来做学期复习。导入新词表不会覆盖已有的词和掌握度。</p>
+      <h2 id="waves">管理多份词表</h2>
+      <p>每次导入都会生成独立分组，旧词表自动收起，不会覆盖原有内容和进度。在「词表」面板里可以随时切换、改名、收起，或点「全部复习」把所有词表合起来总复习。</p>
 
-      <h2 id="data">数据存在哪里</h2>
-      <p>词表、移出记录、掌握度和外观偏好都保存在当前浏览器的本地存储里，没有账号，也没有服务器存档。这意味着：</p>
+      <h2 id="data">数据保存在哪</h2>
+      <p>词表、进度和设置仅保存在当前浏览器的本地存储，没有账号和云端存档：</p>
       <ul>
-        <li>换设备、换浏览器或清理站点数据，词表会丢，建议在词表面板导出 JSON 备份。</li>
-        <li>同一个人在不同浏览器里是两份独立的数据。</li>
-        <li>不开闪词的 AI 补全时，词表不会离开这台设备。</li>
+        <li>换设备、换浏览器或清理浏览器数据会导致丢失，重要词表建议在「词表」面板导出 JSON 备份。</li>
+        <li>不同浏览器之间数据独立。</li>
+        <li>未使用 AI 补全时，词表不会离开本机。</li>
       </ul>
 
       <h2 id="faq">常见问题</h2>
       <details>
         <summary>闪词免费吗？</summary>
-        <p>免费。闪词是纯静态网页，没有账号体系，也没有需要付费解锁的功能。</p>
+        <p>免费，无账号体系，无付费功能。</p>
       </details>
       <details>
-        <summary>用闪词要注册或者装 App 吗？</summary>
-        <p>都不用。打开网页就能导入词表开始背，词表和进度只保存在当前浏览器。</p>
+        <summary>需要注册或安装 App 吗？</summary>
+        <p>都不用，打开网页即可使用。</p>
       </details>
       <details>
-        <summary>我的词表会被上传吗？</summary>
-        <p>不会。词表、移出记录和掌握度都保存在这台设备的浏览器本地存储里，没有服务器存档。页面里复制提示词交给 AI 的补全完全由你手动操作，闪词不会自动上传；进阶补全需要你自己填 DeepSeek API key，只有你发起请求时才会把缺失的字段发给 DeepSeek。</p>
+        <summary>词表会被上传吗？</summary>
+        <p>不会自动上传，数据仅保存在本机浏览器。导入时的 AI 整理需你手动复制发送；词表面板里的 DeepSeek 自动补全需你自填 API key，且仅在你点击开始补全时发送补全所需的词条资料。</p>
       </details>
       <details>
         <summary>支持 Word、Excel、PDF 吗？</summary>
-        <p>闪词的导入只接受 <code>.json</code> 文件或纯 JSON 数组。Word、Excel、Markdown、PDF 等材料先用页面里的「复制给 AI 的话」复制提示词，交给任意 AI 转成 JSON 数组，再粘贴回来导入。</p>
+        <p>导入直接读取 <code>.json</code> 文件。Word、Excel、PDF 等词表可用首页「用 AI 整理词表」的提示词交给任意 AI 整理后粘贴导入。</p>
       </details>
       <details>
         <summary>手机上能用吗？</summary>
-        <p>能用，页面适配窄屏。闪词以键盘操作为主，手机上没有外接键盘时，用页面上的按钮也可以完成认词、拼写和练习。</p>
+        <p>可以。虽然以键盘操作为主，但手机端也适配了窄屏，点击按钮即可完成全部操作。</p>
       </details>
       <details>
-        <summary>换电脑或清理浏览器数据后词表还在吗？</summary>
-        <p>不在。数据只在当前浏览器里，换设备、换浏览器或清理站点数据都会丢失。词表面板提供 JSON 导出，重要词表建议导出一份备份。</p>
+        <summary>换电脑或清理浏览器后词表还在吗？</summary>
+        <p>不在。数据仅保存在当前浏览器，重要词表建议导出 JSON 备份。</p>
       </details>
       <details>
         <summary>能导出词表吗？</summary>
-        <p>能。词表面板可以导出 JSON，导出的文件可以直接再导入闪词，也可以留作备份。</p>
+        <p>可以。在「词表」面板支持导出 JSON（用于备份和再导入）和 Markdown（用于阅读）。</p>
       </details>
 
       <p style="margin-top: 40px;"><a class="cta" href="/">打开闪词，开始背单词</a></p>
@@ -439,7 +436,7 @@
 
     <footer>
       <p>闪词 FlashVocab · <a href="/">在线使用</a> · <a href="https://github.com/Ganzhe2028/FlashVocab">GitHub 仓库</a></p>
-      <p>词表和进度只保存在本机浏览器，不用注册，不用安装。</p>
+      <p>仅保存在本机浏览器 · 免注册 · 免安装</p>
     </footer>
   </body>
 </html>

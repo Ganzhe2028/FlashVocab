@@ -144,12 +144,12 @@ export default function App() {
       waves: state.waves,
     });
     if (!result.success) {
-      setPanelMessage("本次可继续，下次可能不保留。浏览器没有允许保存这份词表。");
+      setPanelMessage("浏览器未允许保存词表，本次可用，关闭后可能丢失。");
     }
   }, [state.removedCardIds, state.sourceDeck, state.waves]);
 
   useEffect(() => {
-    if (!writeMastery(state.mastery).success) setPanelMessage("掌握度本次可用，但浏览器未允许保存；下次可能不保留。");
+    if (!writeMastery(state.mastery).success) setPanelMessage("浏览器未允许保存进度，本次可用，关闭后可能丢失。");
   }, [state.mastery]);
 
   useEffect(() => {
@@ -216,7 +216,7 @@ export default function App() {
       setManualCopy("");
       window.setTimeout(() => setCopyFeedback(""), 1800);
     } catch {
-      setCopyFeedback("复制失败，可在下方手动复制。");
+      setCopyFeedback("复制失败，请在下方手动复制。");
       setManualCopy(text);
     }
   }, []);
@@ -229,7 +229,7 @@ export default function App() {
       const deepRequest = `${deepUnderstandingPrompt.trim()}\n\n当前单词：${currentStudyItem.term}`;
       copyText(
         event.shiftKey ? deepRequest : currentStudyItem.term,
-        event.shiftKey ? "深度理解请求已复制。" : "单词已复制。",
+        event.shiftKey ? "已复制深度讲解提示词。" : "已复制单词。",
       );
     },
     [copyText, currentStudyItem?.term],
@@ -258,7 +258,7 @@ export default function App() {
   }, [dispatch, state.spellInput, state.spellResult]);
 
   const prepareMaterial = useCallback(async (deck) => {
-    if (preparationRequestRef.current) throw new Error("正在补全资料，请等本次完成或取消。");
+    if (preparationRequestRef.current) throw new Error("正在补全，请等待完成或先取消。");
     const controller = new AbortController();
     const snapshot = latestStateRef.current;
     const request = { controller, sourceDeck: snapshot.sourceDeck, waves: snapshot.waves, removedCardIds: snapshot.removedCardIds, timedOut: false };
@@ -269,10 +269,10 @@ export default function App() {
       const result = await prepareDeckWithAI({ deck, apiKey: aiSettings.apiKey, model: aiSettings.model,
         signal: controller.signal, onProgress: setPreparationProgress });
       const current = latestStateRef.current;
-      if (controller.signal.aborted || current.sourceDeck !== request.sourceDeck || current.waves !== request.waves || current.removedCardIds !== request.removedCardIds) throw new Error("词表已变化或补全已取消，结果未应用。");
+      if (controller.signal.aborted || current.sourceDeck !== request.sourceDeck || current.waves !== request.waves || current.removedCardIds !== request.removedCardIds) throw new Error("词表已变动，本次补全已取消。");
       return result.deck;
     } catch (error) {
-      if (controller.signal.aborted) throw new Error(request.timedOut ? "DeepSeek 补全超时，请重试。原词表保持不变。" : "补全已取消，原词表保持不变。");
+      if (controller.signal.aborted) throw new Error(request.timedOut ? "DeepSeek 超时，请重试。" : "已取消补全。");
       throw error;
     } finally {
       window.clearTimeout(timeout);
@@ -283,7 +283,7 @@ export default function App() {
 
   const importDeck = useCallback(async (rawDeck) => {
     const normalized = normalizeDeck(rawDeck);
-    if (!normalized.length) throw new Error("内容中没有有效的单词。");
+    if (!normalized.length) throw new Error("内容中没有有效单词。");
     setStudyGuideVisible(true);
     dispatch({ type: "ADD_WAVE", sourceDeck: normalized });
   }, [dispatch]);
@@ -296,9 +296,9 @@ export default function App() {
     try {
       const deck = await prepareMaterial(positions.map((index) => snapshot.sourceDeck[index]));
       dispatch({ type: "APPLY_PREPARATION", entries: deck.map((entry, index) => ({ cardId: ids[positions[index]], entry })) });
-      setPanelMessage(`已补齐 ${deck.length} 个词的资料；可撤销，也可开始情景题或辨析题。`);
+      setPanelMessage(`已补全 ${deck.length} 个词，小练习已可用。`);
     } catch (error) {
-      setPanelMessage(`补全未应用：${error?.message || "请求失败，请重试。"}`);
+      setPanelMessage(`补全失败：${error?.message || "请求失败，请重试。"}`);
     }
   }, [dispatch, prepareMaterial]);
 
@@ -360,13 +360,13 @@ export default function App() {
       <header className="app-header" onFocusCapture={showChrome}>
         <div className="brand">闪词</div>
         {state.mode !== "prepare" || state.waves.length ? (
-          <nav className="header-actions" aria-label="全局工具">
+          <nav className="header-actions" aria-label="顶部工具栏">
             {state.undo && !undoToastVisible ? <button ref={headerUndoRef} type="button" className="header-button undo-button" onClick={() => dispatch({ type: "UNDO" })}>{state.undo.label}</button> : null}
             {state.waves.length ? <button type="button" className="header-button" onClick={() => openPanel("deck")}>词表</button> : null}
             <button type="button" className="header-icon-button" onClick={() => openPanel("settings")} aria-label="设置">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.9 2.9-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.9-2.9.1-.1A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1H3v-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2.9-2.9.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3h4v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.9 2.9-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1h.2v4h-.2a1.6 1.6 0 0 0-1.5 1Z" /></svg>
             </button>
-            <button type="button" className="header-icon-button" onClick={() => openPanel("help")} aria-label="帮助">
+            <button type="button" className="header-icon-button" onClick={() => openPanel("help")} aria-label="操作速查">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M9.6 9a2.5 2.5 0 1 1 4 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01" /></svg>
             </button>
             <a className="github-link" href="https://github.com/Ganzhe2028/FlashVocab" target="_blank" rel="noreferrer" aria-label="在 GitHub 查看闪词">
@@ -380,7 +380,7 @@ export default function App() {
 
       {undoToastVisible && state.undo ? (
         <div className="undo-toast" role="status">
-          <span>{state.notice || "管理操作已完成。"}</span>
+          <span>{state.notice || "已更新。"}</span>
           <button type="button" onClick={() => dispatch({ type: "UNDO" })}>{state.undo.label}</button>
         </div>
       ) : null}
@@ -475,7 +475,7 @@ export default function App() {
           <div className="progress-track" aria-label={`${progress.label}进度 ${progress.current} / ${progress.total}`} role="progressbar" aria-valuemin="1" aria-valuemax={progress.total} aria-valuenow={progress.current}>
             <span style={{ width: `${(progress.current / progress.total) * 100}%` }} />
           </div>
-          <button type="button" className="remove-current" onClick={() => dispatch({ type: "REMOVE_CURRENT" })}>从本词表移出</button>
+          <button type="button" className="remove-current" onClick={() => dispatch({ type: "REMOVE_CURRENT" })}>移出词表</button>
         </footer>
       ) : null}
 

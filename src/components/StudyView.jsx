@@ -48,7 +48,7 @@ export default function StudyView({
           className={`icon-button speak-button${pronunciationSpeaking ? " is-speaking" : ""}`}
           onClick={onPronounce}
           disabled={!pronunciationSupported}
-          aria-label={`播放 ${item?.term || "当前单词"} 的美式发音`}
+          aria-label={item?.term ? `播放 ${item.term} 美式发音` : "播放当前单词美式发音"}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M11 5 6 9H3v6h3l5 4V5Z" />
@@ -57,11 +57,11 @@ export default function StudyView({
           </svg>
         </button>
         <span className="sr-only" aria-live="polite">
-          {pronunciationSpeaking ? "正在播放美式发音。" : ""}
+          {pronunciationSpeaking ? "正在播放美式发音" : ""}
         </span>
       </div>
       <div id="copy-tip" className="copy-tip" role="tooltip">
-        单击复制单词 · Shift＋单击复制深度理解请求
+        单击复制单词 · Shift＋单击复制深度讲解提示词
       </div>
       {item?.pos || item?.respell ? <p className="word-meta">
         {item?.pos}
@@ -103,12 +103,12 @@ export default function StudyView({
                 aria-expanded={insightsExpanded}
                 onClick={onToggleInsights}
               >
-                {insightsExpanded ? "收起词源与对应概念" : "查看词源与对应概念"}
+                {insightsExpanded ? "收起" : "词源与易混词"}
               </button>
               {insightsExpanded ? (
                 <div className="insight-content">
                   {item.wordOrigin ? <p><strong>词源</strong>{item.wordOrigin}</p> : null}
-                  {item.relatedWord ? <p><strong>对应概念</strong>{item.relatedWord}</p> : null}
+                  {item.relatedWord ? <p><strong>易混词</strong>{item.relatedWord}</p> : null}
                 </div>
               ) : null}
             </div>
@@ -116,7 +116,7 @@ export default function StudyView({
 
         </div>
       ) : !isPractice && showIntro ? (
-        <p className="study-guide">先在心里想一想，再选认识或不认识。</p>
+        <p className="study-guide">先想意思，再选认识或不认识。</p>
       ) : null}
     </section>
   );
@@ -124,13 +124,13 @@ export default function StudyView({
 
 export function StudyActions({ revealed, studyResult, onChoose, onAdvance }) {
   return revealed ? (
-    <div className="study-actions" aria-label="认词结果">
+    <div className="study-actions" aria-label="答案页操作">
       <button type="button" className="primary-action" onClick={() => onAdvance()}>
         <span>下一个</span><kbd>Q</kbd>
       </button>
       {studyResult === true ? (
         <button type="button" className="secondary-action coral" onClick={() => onAdvance(false)}>
-          <span>忘记了</span><kbd>E</kbd>
+          <span>记错了</span><kbd>E</kbd>
         </button>
       ) : null}
     </div>

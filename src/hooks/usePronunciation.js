@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const AMERICAN_ENGLISH = "en-US";
 const START_WATCHDOG_MS = 4000;
-const PLAYBACK_FAILURE_MESSAGE = "发音未能播放，请重试或检查系统语音设置。";
+const PLAYBACK_FAILURE_MESSAGE = "播放失败，请重试或检查设备语音设置。";
 
 const PREFERRED_AMERICAN_VOICE_NAMES = [
   /^google us english$/i,
@@ -58,7 +58,7 @@ const browserSupportsPronunciation = () =>
 export function usePronunciation() {
   const [isSupported] = useState(browserSupportsPronunciation);
   const [message, setMessage] = useState(() => browserSupportsPronunciation()
-    ? "" : "当前浏览器不支持发音，可换用支持语音的浏览器。");
+    ? "" : "当前浏览器不支持发音，请换用其他浏览器。");
   const [isSpeaking, setIsSpeaking] = useState(false);
   const voicesRef = useRef([]);
   const activeUtterancesRef = useRef(new Set());
@@ -130,7 +130,7 @@ export function usePronunciation() {
         const utterance = new SpeechSynthesisUtterance(spokenText);
         const americanVoice = selectAmericanVoice(voicesRef.current);
         if (!americanVoice) {
-          setMessage("没有找到英语语音。请在系统语音设置中添加英语语音后重试。");
+          setMessage("未找到英语语音，请在设备语音设置中添加。");
           return null;
         }
         utterance.lang = americanVoice.lang || AMERICAN_ENGLISH;
@@ -158,7 +158,7 @@ export function usePronunciation() {
         setMessage("");
         return utterance;
       } catch {
-        setMessage("无法读取英语语音，请检查系统语音设置后重试。");
+        setMessage("无法读取英语语音，请检查设备语音设置。");
         return null;
       }
     },
