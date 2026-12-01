@@ -126,11 +126,11 @@ export function StudyActions({ revealed, studyResult, onChoose, onAdvance }) {
   return revealed ? (
     <div className="study-actions" aria-label="认词结果">
       <button type="button" className="primary-action" onClick={() => onAdvance()}>
-        <span>下一个</span><kbd>N</kbd>
+        <span>下一个</span><kbd>Q</kbd>
       </button>
       {studyResult === true ? (
         <button type="button" className="secondary-action coral" onClick={() => onAdvance(false)}>
-          <span>忘记了</span><kbd>M</kbd>
+          <span>忘记了</span><kbd>E</kbd>
         </button>
       ) : null}
     </div>

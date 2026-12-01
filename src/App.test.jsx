@@ -121,7 +121,7 @@ const startSingleCardSpelling = () => {
   enableSpelling();
   press("q", "KeyQ");
   expect(screen.getByText(alpha.meaning)).toBeTruthy();
-  press("n", "KeyN");
+  press("q", "KeyQ");
   expect(screen.getByRole("heading", { name: alpha.meaningZh })).toBeTruthy();
   expect(document.querySelector(".meaning-en").textContent).toBe(alpha.meaning);
   return screen.getByRole("textbox", { name: "输入英文拼写" });
@@ -257,7 +257,7 @@ describe("FlashVocab 3.0", () => {
     press("e", "KeyE");
     expect(currentWordButton().textContent).not.toBe("");
     expect(screen.getByTestId("study-answer")).toBeTruthy();
-    press("n", "KeyN");
+    press("q", "KeyQ");
     press("q", "KeyQ");
     press("q", "KeyQ");
     expect(
@@ -455,7 +455,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     for (let index = 0; index < 2; index += 1) {
       press("q", "KeyQ");
-      press("n", "KeyN");
+      press("q", "KeyQ");
     }
     const actions = screen.getByRole("group", { name: "轮次操作" });
     expect(within(actions).getAllByRole("button")).toHaveLength(2);
@@ -605,10 +605,10 @@ describe("FlashVocab 3.0", () => {
     saveAssets();
     render(<App />);
     press("e", "KeyE");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     for (let repeat = 0; repeat < 2; repeat += 1) {
       press("q", "KeyQ");
-      press("n", "KeyN");
+      press("q", "KeyQ");
     }
     const input = screen.getByRole("textbox", { name: "输入英文拼写" });
     fireEvent.change(input, { target: { value: "alpha" } });
@@ -713,7 +713,7 @@ describe("FlashVocab 3.0", () => {
     saveAssets();
     render(<App />);
     press("q", "KeyQ");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(
       screen.getByRole("heading", { name: "这一轮练完了。" }),
     ).toBeTruthy();
@@ -776,19 +776,19 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     enableSpelling();
     press("e", "KeyE");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(document.querySelector(".study-view .eyebrow")).toBeNull();
     expect(
       screen.getByRole("progressbar", { name: "再练一遍进度 1 / 2" }),
     ).toBeTruthy();
     expect(screen.queryByText("这轮没记住，再顺带练一遍。")).toBeNull();
     press("q", "KeyQ");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(
       screen.getByRole("progressbar", { name: "再练一遍进度 2 / 2" }),
     ).toBeTruthy();
     press("q", "KeyQ");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(screen.getByRole("textbox", { name: "输入英文拼写" })).toBeTruthy();
   });
   test("fresh visits lead with the two-step AI guide and default to paste", () => {
@@ -1115,7 +1115,7 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     enableAutomaticPronunciation();
     press("q", "KeyQ");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     let summaryWasVisibleAtSpeech = false;
     const speakMock = window.speechSynthesis.speak;
     speakMock.mockClear();
@@ -1252,7 +1252,7 @@ describe("FlashVocab 3.0", () => {
     const first = render(<App />);
     enableSpelling();
     press("q", "KeyQ");
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(screen.getByRole("textbox", { name: "输入英文拼写" })).toBeTruthy();
     first.unmount();
 
@@ -1343,7 +1343,7 @@ describe("FlashVocab 3.0", () => {
       press(key, code);
       expect(screen.getByTestId("study-answer")).toBeTruthy();
       if (key === "e") {
-        expect(screen.queryByRole("button", { name: /M/ })).toBeNull();
+        expect(screen.queryByRole("button", { name: /忘记了/ })).toBeNull();
       } else {
         expect(
           screen.getByRole("button", { name: /忘记了/ }),
@@ -1353,7 +1353,7 @@ describe("FlashVocab 3.0", () => {
         ([utterance]) => utterance.text,
       );
       expect(speech).toEqual([firstTerm, firstTerm]);
-      press("n", "KeyN");
+      press("q", "KeyQ");
       speech = window.speechSynthesis.speak.mock.calls.map(
         ([utterance]) => utterance.text,
       );
@@ -1363,26 +1363,38 @@ describe("FlashVocab 3.0", () => {
     },
   );
 
-  test("M is inactive on an answer reached by choosing unknown", () => {
+  test("the answer page keeps the whole card on Q and E", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.999999);
     saveAssets([alpha, beta]);
     render(<App />);
-    enableAutomaticPronunciation();
-    const firstTerm = window.speechSynthesis.speak.mock.calls.at(-1)[0].text;
-    press("e", "KeyE");
-    press("m", "KeyM");
-    expect(
-      currentWordButton().textContent.replaceAll("·", "").toLocaleLowerCase(),
-    ).toBe(firstTerm.toLocaleLowerCase());
-    expect(window.speechSynthesis.speak).toHaveBeenCalledTimes(2);
+    press("q", "KeyQ");
+    const advanceKeys = [...document.querySelectorAll(".study-actions button kbd")].map(
+      (element) => element.textContent,
+    );
+    expect(advanceKeys).toEqual(["Q", "E"]);
     press("n", "KeyN");
-    expect(
-      currentWordButton().textContent.replaceAll("·", "").toLocaleLowerCase(),
-    ).not.toBe(firstTerm.toLocaleLowerCase());
+    press("m", "KeyM");
+    expect(screen.getByTestId("study-answer")).toBeTruthy();
+    press("q", "KeyQ");
+    expect(screen.queryByTestId("study-answer")).toBeNull();
     vi.restoreAllMocks();
   });
 
-  test("M on a revealed recognized word corrects the result and advances immediately", () => {
+  test("E on an answer reached by choosing unknown advances as a single unknown judgment", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.999999);
+    saveAssets();
+    render(<App />);
+    enableAutomaticPronunciation();
+    press("e", "KeyE");
+    press("e", "KeyE");
+    expect(
+      screen.getByRole("progressbar", { name: "再练一遍进度 1 / 2" }),
+    ).toBeTruthy();
+    expect(window.speechSynthesis.speak).toHaveBeenCalledTimes(3);
+    vi.restoreAllMocks();
+  });
+
+  test("E on a revealed recognized word corrects the result and advances immediately", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.999999);
     saveAssets([alpha, beta]);
     render(<App />);
@@ -1390,7 +1402,7 @@ describe("FlashVocab 3.0", () => {
     const firstTerm = window.speechSynthesis.speak.mock.calls.at(-1)[0].text;
     press("q", "KeyQ");
     expect(screen.getByRole("button", { name: /忘记了/ })).toBeTruthy();
-    press("m", "KeyM");
+    press("e", "KeyE");
     const nextTerm = window.speechSynthesis.speak.mock.calls.at(-1)[0].text;
     expect(nextTerm).not.toBe(firstTerm);
     const speech = window.speechSynthesis.speak.mock.calls.map(
@@ -1535,7 +1547,7 @@ describe("FlashVocab 3.0", () => {
     act(() => vi.runOnlyPendingTimers());
     expect(document.activeElement).not.toBe(insightButton);
 
-    press("n", "KeyN");
+    press("q", "KeyQ");
     expect(screen.getByRole("textbox", { name: "输入英文拼写" })).toBeTruthy();
   });
 
@@ -1615,14 +1627,14 @@ describe("FlashVocab 3.0", () => {
     fireEvent.click(screen.getByRole("button", { name: "帮助" }));
     expect(screen.getByRole("dialog", { name: "操作速查" })).toBeTruthy();
     expect(screen.getByText("键盘")).toBeTruthy();
-    expect(screen.getByText("按 Q 后可 M 改判为不认识")).toBeTruthy();
+    expect(screen.getByText("答案页 Q 下一个 · E 改判为不认识并前进")).toBeTruthy();
     closePanel();
     openSettings();
     fireEvent.click(screen.getByText("进阶"));
     fireEvent.click(screen.getByRole("switch", { name: /认识的词直接前进/ }));
     closePanel();
     fireEvent.click(screen.getByRole("button", { name: "帮助" }));
-    expect(screen.getByText(/Q 直接到下一词，不再显示 M/)).toBeTruthy();
+    expect(screen.getByText(/按 Q 直接到下一词/)).toBeTruthy();
   });
 
   test("the panel contains Tab focus instead of sending it behind the overlay", () => {

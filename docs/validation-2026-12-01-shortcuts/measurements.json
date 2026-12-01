@@ -1,0 +1,24 @@
+{
+  "capturedWith": "npm run preview (production build) + Chrome 141 headless, 2026-12-01",
+  "screenshot": {
+    "viewport": "1280x800",
+    "deviceScaleFactor": 2,
+    "output": "2560x1600",
+    "card": "de·vise",
+    "progress": "认词进度 1 / 8",
+    "buttons": ["下一个 Q", "忘记了 E"],
+    "headingTop": 184,
+    "scrollWidth": 1280,
+    "undoToastVisible": false
+  },
+  "keyboardFlow": {
+    "initial": { "card": "devise", "answer": false, "progress": "认词进度 1 / 8", "mistakes": 0 },
+    "afterQ": { "card": "de·vise", "answer": true, "progress": "认词进度 1 / 8", "mistakes": 0 },
+    "afterNandM": { "card": "de·vise", "answer": true, "progress": "认词进度 1 / 8", "mistakes": 0 },
+    "afterSecondQ": { "card": "probe", "answer": false, "progress": "认词进度 2 / 8", "mistakes": 0 },
+    "afterE": { "card": "probe", "answer": true, "progress": "认词进度 2 / 8", "mistakes": 0 },
+    "afterRepeatedE": { "card": "vacant", "answer": false, "progress": "认词进度 3 / 8", "mistakes": 1 }
+  },
+  "narrow": { "viewport": "390x844", "scrollWidth": 390, "clientWidth": 390, "buttons": ["下一个 Q", "忘记了 E"] },
+  "consoleErrors": []
+}

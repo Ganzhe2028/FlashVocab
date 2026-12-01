@@ -324,7 +324,6 @@ export default function App() {
   useAppKeyboard({
     mode: state.mode,
     revealed: state.revealed,
-    studyResult: state.studyResult,
     panelOpen,
     onChooseStudy: chooseStudy,
     onAdvanceStudy: advanceStudy,

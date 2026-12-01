@@ -7,7 +7,6 @@ const INTERACTIVE_SELECTOR =
 export function useAppKeyboard({
   mode,
   revealed,
-  studyResult,
   panelOpen,
   onChooseStudy,
   onAdvanceStudy,
@@ -97,11 +96,11 @@ export function useAppKeyboard({
         event.preventDefault();
         onLearningKey();
         onChooseStudy(false);
-      } else if (revealed && event.code === "KeyN") {
+      } else if (revealed && event.code === "KeyQ") {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy();
-      } else if (revealed && event.code === "KeyM" && studyResult === true) {
+      } else if (revealed && event.code === "KeyE") {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy(false);
@@ -136,6 +135,5 @@ export function useAppKeyboard({
     onNextQuiz,
     panelOpen,
     revealed,
-    studyResult,
   ]);
 }

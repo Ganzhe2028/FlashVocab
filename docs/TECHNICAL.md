@@ -157,6 +157,17 @@ AGENTS.md                 开发约定与当前行为契约（每次任务开始
 
 一整轮都没有可推进的卡时，`findNextUnscoredCardIndex()` 返回 `-1`，reducer 走「本轮完成」而不是死循环。轮次推进有上界。
 
+### 认词快捷键
+
+认词整张卡只用 `Q` / `E` 两个键，答案页不换手：
+
+- 未展开：`Q` 认识、`E` 不认识，两者都展开答案。
+- 已展开：`Q` 按当前判断继续下一词（`onAdvanceStudy()`）；`E` 以「不认识」继续（`onAdvanceStudy(false)`），即把认识改判成不认识并前进。由「不认识」展开的答案再按 `E` 仍以同一个「不认识」前进，`lastScoredRound` 与 `firstScore` 拦截保证只计一次、只排一次加练。
+- `N` / `M` 在认词页已移除（`N` 仍用于题组的「下一题」）；`←` 回看、`Delete` / `Backspace` 移出、`Esc` 暂停拼写不变。
+- 开启「认识的词直接前进」后 `Q` 直接推进，不出现答案页；`E` 仍是两步。
+
+`useAppKeyboard.js` 只判断 `revealed`，是否可推进由 `advanceStudy()` 和 reducer 自己校验；按键仍先走 `onLearningKey()` 再 dispatch，发音与脏标记隐藏保持同步。
+
 ## 6. 导入管线
 
 正式导入统一调用 `src/utils/jsonDeck.js` 的 `parseJsonDeck()`。上传只接受 `.json` 文件并调用 `file.text()`；粘贴和 AI 转换结果走同一校验。JSON 必须是非空数组，每项 term 是非空字符串，meaning / meaningZh 至少一个非空。解析前会先拆掉**一层**最外层代码块：AI 回复常用 ` ```json ` 包住数组，粘贴整段即可；代码块外仍夹带说明文字会被拒绝。同模块的 `JSON_TEMPLATE` 用于 AI 提示词模板，字段名固定，不接受别名或包装对象。
@@ -237,7 +248,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、78 项 UI 测试、ESLint、生产构建全绿**（2026-11-26 首次上手收尾后复核；新增重改提示词及首卡/加练/结算/换组回归，完整输出见 [检查日志](validation-2026-11-26-first-run/check.log)，桌面前后截图与视频见 [验证目录](validation-2026-11-26-first-run/)）。
+当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 认词答案页改用 Q / E 后复核；新增「整卡只用 Q / E」与「E 只算一次不认识」回归，完整输出见 [检查日志](validation-2026-12-01-shortcuts/check.log)，说明见 [验证目录](validation-2026-12-01-shortcuts/)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
