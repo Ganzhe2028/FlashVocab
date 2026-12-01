@@ -110,10 +110,10 @@
 
 ## 想自己跑一份
 
-需要 Node 20.19+ 或 22.12+。
+需要 Node 20.19–20.x 或 22.12 及以上版本。
 
 ```bash
-npm install
+npm ci
 npm run dev      # 本地开发
 npm run check    # ESLint + 逻辑测试 + UI 测试 + 生产构建
 npm run build    # 产物在 dist/
@@ -123,8 +123,8 @@ npm run build    # 产物在 dist/
 
 - 技术文档：[docs/TECHNICAL.md](docs/TECHNICAL.md)（架构、数据模型、学习算法、导入管线、题目生成、测试与部署）
 - 版本变更：[Updates.md](Updates.md)
-- 当前行为规格：[导入优先改版记录](docs/flashvocab-import-first-2026-10-27.md)、[重设计规格](docs/flashvocab-redesign-2026-10-19.md)
-- 开发约定与验证证据：[AGENTS.md](AGENTS.md)、[docs/validation-2026-10-27-practice-fill/](docs/validation-2026-10-27-practice-fill/)
+- 产品规格与实施记录：[首次上手](docs/flashvocab-import-first-2026-10-27.md#first-run-2026-11-26)、[重设计实施记录](docs/flashvocab-redesign-2026-10-19.md#implementation)
+- 开发约定：[AGENTS.md](AGENTS.md)。各次改动的浏览器验证见[版本变更](Updates.md)中的对应条目。
 
 ## 已知边界
 

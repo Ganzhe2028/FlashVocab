@@ -301,4 +301,6 @@ npm run check       以上四步串联，交付门槛
 
 ### 按钮圆角
 
-矩形按钮和按钮式选项按原有 `border-radius` 应用 [Figma 的 60% Corner smoothing](https://www.figma.com/blog/desperately-seeking-squircles/)。`smoothButtonCorners.js` 按按钮尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，`index.css` 用它绘制填充和描边，保留原生焦点轮廓。控件过短时按 Figma 的做法降低平滑度以容纳圆角。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。
+主按钮、次按钮、危险操作、认词和小练习选项、顶部矩形工具按钮、导入分页、文件拖放区及设置里的按钮式选项，沿用各自的 `border-radius`，并应用 [Figma 的 60% Corner smoothing](https://www.figma.com/blog/desperately-seeking-squircles/)。圆形按钮、胶囊开关、输入框和普通卡片沿用各自原有的样式。
+
+[`smoothButtonCorners.js`](../src/smoothButtonCorners.js) 定义控件选择器并按尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，[`index.css`](../src/index.css) 用它绘制填充和描边，保留原生焦点轮廓。空间不足时缩短平滑部分。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。见[生产构建验证](validation-2026-12-01-button-smoothing/README.md)。

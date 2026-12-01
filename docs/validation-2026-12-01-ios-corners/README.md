@@ -1,4 +1,6 @@
-# 矩形按钮改用 iOS 连续圆角（2026-12-01）
+# 矩形按钮的 CSS squircle 试版（2026-12-01）
+
+> 历史验证记录。2026-12-01 后续改为 Figma 60% 圆角平滑度，见[现行实现](../TECHNICAL.md#按钮圆角)与[对应截图](../validation-2026-12-01-button-smoothing/README.md)。
 
 所有已有圆角的矩形按钮和按钮式选项统一使用 `corner-shape: squircle`，原有 `border-radius` 数值不变，在不支持该属性的浏览器里继续回退为普通圆角。学习流程、交互、文案和数据格式均未变化。
 
