@@ -1,6 +1,6 @@
 # FlashVocab 技术文档
 
-面向要改代码、要接流程、要判断「这个改动会不会弄坏学习契约」的人。用户视角的说明在根目录 [README](../README.md)，当前行为规格见 [AGENTS.md](../AGENTS.md) 和 [docs/](.) 下的规格文档。
+面向要改代码、要接流程、要判断「这个改动会不会弄坏学习契约」的人。本文记录现行实现。使用方法见 [README](../README.md)，开发与交付约定见 [AGENTS.md](../AGENTS.md)。
 
 ## 目录
 
@@ -72,7 +72,7 @@ public/
 docs/                     规格、设计、以及每次改版的验证证据
 vocab.md                  内置词表的人工可读版本
 Updates.md                面向用户和开发者的版本变更
-AGENTS.md                 开发约定与当前行为契约（每次任务开始先读）
+AGENTS.md                 开发约定、交付要求与规格索引（每次任务开始先读）
 ```
 
 ## 3. 运行时架构
@@ -130,7 +130,7 @@ AGENTS.md                 开发约定与当前行为契约（每次任务开始
 1. 过滤：移出的词、认词模式下已毕业的词、`hidden && dueRound > round` 的词。
 2. 洗牌（可注入 `random` 以便测试）。
 3. 认词模式再按 `compareMastery` 稳定排序：**待巩固 → 未见 → 渐稳**，同档内按 streak、错误次数、上次见面时间。
-4. 如果第一张和上一轮第一张相同，在同优先级里换一张，避免连续两轮同一个词开场。
+4. 如果第一张恰好是上一队列结束时的词，优先换成同一优先级里的另一个词。
 
 ### 休整（rest）
 
@@ -212,6 +212,7 @@ AGENTS.md                 开发约定与当前行为契约（每次任务开始
 - 六词一批，请求记忆短句、记忆图结构化数据、干扰词、用法标签、短情景与双向辨析；返回按 JSON 严格校验（词条身份、长度、focus 例句、两个辨析答案）。
 - API key 只存在 `App` 内存里，不进 deck state、不进导出、不进 localStorage，刷新即清空。
 - 整批成功才应用；失败、取消、超时或期间词表发生变化都保留原词表，不自动重试。
+- 确认应用后，按补全前后的卡片 ID 对应关系迁移掌握度和移出记录，再用更新后的词表重新开始本轮学习。「撤销补全」一次恢复原词表、掌握度、移出记录和学习现场。
 
 ## 9. 题目生成
 
@@ -221,7 +222,7 @@ AGENTS.md                 开发约定与当前行为契约（每次任务开始
 | --- | --- | --- | --- |
 | `mcq` 看释义选词 | `miniScenario`，缺则 `meaning` / `meaningZh` | `term` | 对应词 → `distractors` → 当前词表随机，最多 3 个 |
 | `scenario` 看情景选词 | 例句里把目标词按整词替换成 `____`（不猜变形） | `term` | 同 `mcq` |
-| `wordBank` 填搭配 | 例句挖掉 `focus` 短语 | `focus` | 当前词表全部不同词 + 至多 3 个旧表/对应/高混淆词 |
+| `bank` 填搭配 | 挖掉例句中的 `focus` 短语，遮住其余位置出现的目标词 | `term` | 当前词表全部不同词 + 至多 3 个旧表/对应/高混淆词 |
 | `contrast` 辨析近义词 | `miniScenario` / `contrastScenarios` 分界线情景 | 二选一 | 目标词与其对应词，位置每次洗牌 |
 
 材料不足时构造器返回 `null`，视图显示缺料原因和补全入口，而不是出一道坏题。看释义（mcq）的答后解析只含目标词的 `meaningZh` / `meaning`，看情景（scenario）显示完整原句加上述词义；两者都不追加未在题中出现的 `relatedWord`，对应词辨析只留给 contrast。选项每次进入重新洗牌；数字键 `1`–`9` 只映射前九项，其余走原生 Tab / 点击。看释义（mcq）和看情景（scenario）额外显示固定快捷键 5 的「我不知道」，即使只有两个词选项也用 5；普通词选项仍是 1–4。该选项不进组题/干扰词数组，以布尔 false 作为独立选择值，不会与字符串单词冲突。reducer 仅在这两类题接收它，按一次错误调用 recordMastery、清零连续正确次数并显示正确答案，N 正常继续；词库题的 5 仍选第五个词。作答后所有选项立即锁定，防止重复计分。
@@ -261,7 +262,7 @@ npm run check       以上四步串联，交付门槛
 - `npm run build` 生成 `dist/`，该目录**被 git 跟踪**；改了 `src/` 就要重新构建并一起提交，否则线上和仓库不一致。
 - 深度理解提示词模板在 `src/prompts/deep-understanding.md`，由 `App.jsx` 以 `?raw` 打进 JS bundle；复制时应用只在模板后追加 `当前单词：<term>`，模板本身不含词条。改模板后重新构建并提交 `dist/`，推送后托管平台从源码重新构建，线上才生效；只改提示词不需要动应用代码。
 - 线上是纯静态托管 `bdc.isaacbao.cn`，没有服务端，也没有环境变量；`index.html` 内联一段读取 `flashvocab-theme-v1` 的脚本，在首帧前定好主题，避免闪白。
-- 文档纪律（见 [AGENTS.md](../AGENTS.md)）：任何行为改动都要同步更新对应规格文档、`Updates.md` 与本文件的测试基线；带着过时的数字提交等于制造假证据。
+- 文档纪律（见 [AGENTS.md](../AGENTS.md)）：行为有改动时，同步更新受影响的规格文档和 `Updates.md`。测试数变化时，用本次检查的实际结果更新[测试基线](#11-测试与-ci)。
 - 文档里有编号摘要时，每个编号都要锚到对应详述段落。
 
 ### 12.1 搜索收录（Google SEO）
@@ -282,13 +283,13 @@ npm run check       以上四步串联，交付门槛
 | --- | --- |
 | 改认词 / 拼写的流程或快捷键 | `learningAlgorithm.js` 的 reducer + `hooks/useAppKeyboard.js`，再改 `App.test.jsx` |
 | 改休整、毕业、排序规则 | `learningAlgorithm.js` 的 `recordReview` / `buildRoundCardIds`、`mastery.js` |
-| 支持一种新的文件格式 | `utils/deckImport.js` 的文件层 + 文本层，配套 `deckImport.test.js` |
+| 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。旧 Office 与文本解析工具在 `utils/deckImport.js`。 |
 | 改 AI 补全的提示词或解析 | `utils/importFill.js`，校验规则是硬约束，放松前先想清楚会不会写入坏数据 |
 | 改深度理解提示词（Shift＋单击复制） | `src/prompts/deep-understanding.md`；复制时自动追加当前单词。改完 `npm run build` 并提交 `dist/`，推送后托管平台重新构建才会生效 |
 | 加一种题型 | `questionBuilder.js` 加构造器 + `QuestionView` 加渲染 + 结算页入口 |
 | 改文案 / 布局 | 组件 + `index.css`，注意 390px、280px、200% 放大和减少动态效果四种状态 |
 | 改 SEO / 收录相关 | `index.html` 的 head、`public/` 的 `robots.txt`/`sitemap.xml`/`guide/`，按 12.1 本地验证；功能变化时同步说明页与 sitemap `lastmod` |
-| 换存储结构 | `storage/*` 与 `AGENTS.md` 的持久化段；必须写迁移，并且不能改卡片 ID 的签名 |
+| 换存储结构 | `storage/*` 与[数据模型与存储](#4-数据模型与存储)；必须写迁移，并且不能改卡片 ID 的签名 |
 
 ### 认词页布局
 
