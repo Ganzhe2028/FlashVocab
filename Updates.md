@@ -1,44 +1,52 @@
 # Updates
 
+## 2026-12-01 — 收敛维护文档与验证产物
+
+- 现行产品规则见[技术文档](docs/TECHNICAL.md)。旧版的产品方案、流程、工作稿与实测记录都可从[归档快照](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs)查阅。
+- 历史设计：[3.0 设计底稿](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-3-design-brief.md)、[3.0 完整流程](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-3-user-flow.md)、[3.0 重写计划与验收](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-3-rewrite-plan.md)。
+- 10 月迭代：[10 月重设计与实施记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-redesign-2026-10-19.md)、[重设计目标交接](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/goal-2026-10-19.md)、[10 月实测流程](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-next-user-flow-2026-10-20.md)、[界面评审与落实](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/uiux-review-2026-10-20.md)。
+- 首次上手与文案：[导入优先改版](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-import-first-2026-10-27.md)、[定稿前文案盘点](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/user-facing-copy.md)。
+- 将 20 批历史验证目录移出当前版本，共 230 个文件，其中 179 张 PNG、4 段视频。后续浏览器原始证据保存在本机，验收结论记在对应更新条目。
+
 ## 2026-12-01 — 按钮采用 Figma 60% 圆角平滑度
 
 - 矩形按钮和按钮式选项保留原有圆角半径，以贝塞尔曲线接圆弧绘制填充和描边。现行做法见[按钮圆角](docs/TECHNICAL.md#按钮圆角)。
-- `npm run check` 通过，已在生产版 Chrome 核对导入、认词、小练习和设置，并重拍 README 与使用说明截图。见[验证记录](docs/validation-2026-12-01-button-smoothing/README.md)。
+- `npm run check` 通过，已在生产版 Chrome 核对导入、认词、小练习和设置，并重拍 README 与使用说明截图。见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-button-smoothing/README.md)。
 
 ## 2026-12-01 — 第 3–15 节用户文案定稿
 
 - 全站统一使用「认词、小练习、已掌握、易混词」等日常术语，导入、学习、练习、管理、设置、帮助、通知、错误和无障碍名称同步精简。帮助面板删除不存在的入口说明，导出区明确不含已移出词。
 - 首页、`/guide/`、FAQ、JSON-LD、搜索／分享文案和无 JavaScript 页面同步更新；分享图与 README／说明页截图重拍，旧口号不再保留。
 - 采用三处事实校正：选择题条件说明只要求当前目标词有释义；重置确认明确外观不变；DeepSeek 说明为发送补全所需的词条资料。学习算法、存储、AI 提示词和导入／导出格式不变。
-- `npm run check` 通过 100 项 Node、79 项 UI、ESLint 与生产构建；18 组真实 Chromium 验收无控制台错误，1280/390/280px、200% 放大、深色和减少动态效果证据见[验证记录](docs/validation-2026-12-01-copy-final/README.md)。
+- `npm run check` 通过 100 项 Node、79 项 UI、ESLint 与生产构建；18 组真实 Chromium 验收无控制台错误，1280/390/280px、200% 放大、深色和减少动态效果证据见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-copy-final/README.md)。
 - 同日完成文档一致性复核：技术文档与首次使用规格同步新术语，改前文案盘点明确标为历史，不再误作当前替换稿。
 
 ## 2026-12-01 — 看情景选词的 AI 例句更容易读
 
-导入词表、补全、重改和 DeepSeek 进阶补全的提示词都要求用日常高频词写新例句，允许一个简单从句。示例演示了怎样用动作、原因或结果提示词义。已有词表沿用保存的例句。生产版已用三个词验证复制、导入和答题流程，见[验证记录](docs/validation-2026-12-01-scenario-examples/README.md)。
+导入词表、补全、重改和 DeepSeek 进阶补全的提示词都要求用日常高频词写新例句，允许一个简单从句。示例演示了怎样用动作、原因或结果提示词义。已有词表沿用保存的例句。生产版已用三个词验证复制、导入和答题流程，见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-scenario-examples/README.md)。
 
 ## 2026-12-01 — 矩形按钮的 CSS squircle 试版（历史）
 
-这一版用 `corner-shape: squircle` 绘制圆角，同日已由 [Figma 60% 圆角平滑度](#2026-12-01--按钮采用-figma-60-圆角平滑度)接替。试版的截图、覆盖范围和测试结果见[当时的验证记录](docs/validation-2026-12-01-ios-corners/README.md)。
+这一版用 `corner-shape: squircle` 绘制圆角，同日已由 [Figma 60% 圆角平滑度](#2026-12-01--按钮采用-figma-60-圆角平滑度)接替。试版的截图、覆盖范围和测试结果见[当时的验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-ios-corners/README.md)。
 
 ## 2026-12-01 — 认词答案页继续用 Q / E，不再切到 N / M
 
 - 认词整张卡只用两个键：按 `Q` 认识、`E` 不认识展开答案后，答案页按 `Q` 继续下一词，按 `E` 把这次判断改判成不认识并前进。原来答案页的 `N` / `M` 在认词里移除，`N` 仍用于题组的「下一题」。
 - 答案页按钮的键位标记、帮助面板、README 与 `/guide/` 的键位表同步更新，sitemap `lastmod` 跟着改；README 与说明页的认词截图已用新构建重拍。
-- 计分、加练、休整、掌握度与存储格式不变；由「不认识」展开后连按 `E` 仍只记一次不认识。`npm run check` 通过 100 项 Node、79 项 UI、ESLint 与生产构建；1280/390/深色截图与按键流程见[验证记录](docs/validation-2026-12-01-shortcuts/README.md)。
+- 计分、加练、休整、掌握度与存储格式不变；由「不认识」展开后连按 `E` 仍只记一次不认识。`npm run check` 通过 100 项 Node、79 项 UI、ESLint 与生产构建；1280/390/深色截图与按键流程见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-shortcuts/README.md)。
 
 ## 2026-11-26 — 首次上手：AI 整理、失败重改与第一轮轻量引导
 
 - 导入默认展开「用 AI 整理词表」两步交接，粘贴和文件提示改成人话；严格 JSON 校验保持不变。主导入、AI 补全和备用回复失败后，都可以复制包含原回复与问题的重改请求给 AI。
 - 新导入首卡增加一次性思考提示，第一次选择后与导入通知一起收起；加练明确显示「这轮没记住，再顺带练一遍」。结算改为首判结果加一句掌握概况，四档数字按需展开；「换一组词」直接打开词表面板，关闭回到原结算页。
 - 主动作统一为「开始练这 N 个词 / 再练一轮 / 换一组词 / 小练习」，核对、认词和拼写明确区分缺中文或英文释义，导入与示例通知去掉内部组名。
-- `npm run check` 通过 100 项 Node、78 项 UI、ESLint 与生产构建；1280×800 浅色前后截图、四条无声视频及窄屏/放大测量见[验证记录](docs/validation-2026-11-26-first-run/README.md)。
+- `npm run check` 通过 100 项 Node、78 项 UI、ESLint 与生产构建；1280×800 浅色前后截图、四条无声视频及窄屏/放大测量见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-26-first-run/README.md)。
 
 ## 2026-11-26 — 桌面学习区下移，保持标题锚点稳定
 
 - 认词和拼写在宽度、高度均超过 700px 的窗口中使用 `clamp(64px, 14vh, 120px)` 顶部间距，缓解学习块视觉位置偏高；窄屏与矮窗口保持原布局。
 - 只移动固定标题锚点，不对整个学习块做垂直居中；答案展开前后标题位置不变。README 与 `/guide/` 的认词截图已重拍。
-- `npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建；1280×800、390px、280px 和矮窗口测量见[验证记录](docs/validation-2026-11-26-study-position/README.md)。
+- `npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建；1280×800、390px、280px 和矮窗口测量见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-26-study-position/README.md)。
 
 ## 2026-11-19 — 界面去掉常驻小字，说明改为按需提示
 
@@ -46,13 +54,13 @@
 - 导入页把 AI 转换交接折叠成「用 AI 把其他格式转成 JSON」；删除粘贴格式说明、拖放区副标、补全面板提示和「原来的不会丢」。「只保存在这台设备」改为标题旁的 info 图标，点按或聚焦才展开。
 - 词库题的快捷键说明和设置里「认识的词直接前进」的说明改为 info 图标 tooltip；结算页题型按钮只留标题，拼写三档也只留标题。
 - 题组结算标题改为「答对 X / N」，完整题数保留在读屏状态行；拼写缺词性时不再显示「词性未提供」。
-- 交互、学习算法、存储与导入校验均未变化。`npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建；截图与宽度测量见[验证记录](docs/validation-2026-11-19/README.md)。
+- 交互、学习算法、存储与导入校验均未变化。`npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建；截图与宽度测量见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-19/README.md)。
 
 ## 2026-11-06 — 通用选题解析不再串入无关对应词
 
 - 修复「选最贴切的词」答后机械显示 `relatedWord` 的问题：即使题干和选项没有对应词，旧逻辑也会优先展示它。现在看释义选词只显示目标词的中英文释义；看情景选词显示完整原句与目标词义。
 - `relatedWord` 继续用于干扰项优先级、认词页折叠资料和辨析近义词的答后解析；词表数据、导入格式与 AI 补全流程不变。没有解析文本时不再渲染空段落。
-- 新增 Crunch / skim 逻辑回归，以及答对、答错、「我不知道」三种 UI 作答回归；`npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建。本地生产浏览器已复验通用选择、情景和辨析三种题型，并重拍 README 练习截图；证据见[验证记录](docs/validation-2026-11-06-quiz-feedback/README.md)。
+- 新增 Crunch / skim 逻辑回归，以及答对、答错、「我不知道」三种 UI 作答回归；`npm run check` 通过 99 项 Node、78 项 UI、ESLint 与生产构建。本地生产浏览器已复验通用选择、情景和辨析三种题型，并重拍 README 练习截图；证据见[验证记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-06-quiz-feedback/README.md)。
 
 ## 2026-11-06 — 深度理解提示词：收敛讲解风格并补图片指令
 
@@ -66,14 +74,14 @@
 - 首页 `index.html` 补全 SEO head：title/description、canonical、robots、Open Graph/Twitter、图标、主题色，以及 `WebSite` + `Organization` + `WebApplication` 的 JSON-LD；无 JavaScript 时显示一段简要说明和进入方式。
 - 新增 `public/robots.txt`、`public/sitemap.xml`、闪电 favicon（SVG + 192/512 PNG + apple-touch-icon）和 1200×630 的 `og.png`。
 - 新增静态 `/guide/` 使用说明页：适用场景、三步导入、JSON 词表格式、键位、错词加练、专项练习、数据存放和 7 条 FAQ，带独立 canonical、Breadcrumb 与 FAQPage 结构化数据，页面不依赖 JavaScript。
-- 应用界面、学习行为和存储都没有改动；`npm run check` 仍为 97 项 Node、74 项 UI、ESLint 与生产构建全绿。生产构建的抓取文件、结构化数据、1280/390 明暗 Chrome 截图见 [验证记录](docs/validation-2026-10-31/)。
+- 应用界面、学习行为和存储都没有改动；`npm run check` 仍为 97 项 Node、74 项 UI、ESLint 与生产构建全绿。生产构建的抓取文件、结构化数据、1280/390 明暗 Chrome 截图见 [验证记录](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-31)。
 - 需要站点所有者操作的部分：Google Search Console 验证、提交 sitemap、请求编入；本机无法直接确认 Google 收录状态（搜索页对自动请求要求人机验证）。
 - 推送 `3799ab1` 后 Vercel 自动生成生产部署（`dpl_2jiH84PfnRDsgAiVp3YwAhzMGCdn`，2026-10-31 22:51:43），线上 title、`/robots.txt`、`/sitemap.xml`、`/guide/`、`/og.png` 均按新版本返回。
 
 ## 2026-10-30 — 专项练习增加「我不知道」
 
 - 看释义选词、看情景选词新增「我不知道」，点选或按数字键 5；记一次答错并显示正确答案，按 N 继续。词数不足四个时也固定用 5，其他题型不变。
-- 验证覆盖点击/键盘、两词/四词题、重复计分保护、掌握度和结算，以及词库题第五项快捷键。97 项 Node 与 74 项 UI 测试通过，另有 [Chrome 实测记录](docs/validation-2026-10-30-unknown/README.md)。
+- 验证覆盖点击/键盘、两词/四词题、重复计分保护、掌握度和结算，以及词库题第五项快捷键。97 项 Node 与 74 项 UI 测试通过，另有 [Chrome 实测记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-30-unknown/README.md)。
 
 ## 2026-10-28 — 文档重写：面向新用户的 README + 技术文档
 
@@ -89,14 +97,14 @@
 - 复制的提示词是普通文字：每个缺资料的词单独一段，给出 `单词 | 词性 | 中文释义 | 英文释义`、词源、对应词、两组「原形例句 + 重点」、一个不出现目标词和对位词的英文情景，以及辨析情景。已有对应词的词会带上「请沿用」提示，辨析答案不换词；第一行只写单词本身。不要求 JSON、表格或编号；长词表可能一次回不完，再复制一次补齐剩余词。
 - `mergeFilledEntries` 按单词大小写不敏感匹配，只填缺失字段；例句必须含原形词并让重点在句中成立，提到目标词或对位词的情景会被拒绝，辨析答案必须属于这一对词。部分回复可接受，面板保持打开并提示还剩多少词没补；英文标签回复（`Word:` / `Term:` 起头）和 `[term]` 块头也能解析，只有字段标签、没有词条起头的回复按格式错误处理，不会写入伪词条。
 - worksheet 救援提示词同步扩展：AI 先配对，再输出相同的完整资料块，旧的竖线词表格式仍兼容。导入后四项专项练习——看释义选词、看情景选词、填搭配、辨析近义词——通常直接可出题，不需要 API key，也不必再走进阶补全；DeepSeek API 进阶补全保留为可选。
-- 测试覆盖提示词字段、合并校验、情景泄露拒绝、部分回复、英文标签回复和畸形回复安全；`npm run check` 通过 99 项 Node 测试、64 项 UI 测试、ESLint 与生产构建，实机证据见[验证目录](docs/validation-2026-10-27-practice-fill/)。验证中发现英文标签回复会把字段标签当词条写错数据，已修复并复测通过。
+- 测试覆盖提示词字段、合并校验、情景泄露拒绝、部分回复、英文标签回复和畸形回复安全；`npm run check` 通过 99 项 Node 测试、64 项 UI 测试、ESLint 与生产构建，实机证据见[验证目录](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-27-practice-fill)。验证中发现英文标签回复会把字段标签当词条写错数据，已修复并复测通过。
 
 ## 2026-10-27 — 发音提示改为图标播放态
 
 - 修复播放单词音频时「正在播放。」与下方注音重叠：认词页不再复用带 `-20px` 上边距的 `.page-notice`，可见的播放文字整体移除。
 - 播放中改为说话按钮自身的状态：青绿描边、两条声波呼吸、外圈扩散，结束即恢复中性；系统开启减少动态效果时改为静态青绿描边、浅青底色与光环。屏幕阅读器仍能通过按钮旁视觉隐藏的 `aria-live` 行听到「正在播放美式发音。」。
 - 找不到英语语音和播放报错仍显示文字，但放到词性/注音行下方的 `.pronunciation-notice`：正常文档流、10px 上边距、珊瑚色，不可能再压住注音。新增 4 秒 start watchdog：只置位 `speaking` 却没有 `start` 时收起动画并显示播放失败提示。
-- 回归覆盖播放态类名切换、隐藏状态行文案、错误提示类名与 watchdog；`npm run check` 通过 88 项逻辑、63 项 UI 测试、ESLint 与生产构建。实测播放态无可见「正在播放」文字，错误提示与注音边界框不重叠；暗色播放态、错误态、390px 与减少动态效果截图见[发音验证目录](docs/validation-2026-10-27-pronunciation/)。
+- 回归覆盖播放态类名切换、隐藏状态行文案、错误提示类名与 watchdog；`npm run check` 通过 88 项逻辑、63 项 UI 测试、ESLint 与生产构建。实测播放态无可见「正在播放」文字，错误提示与注音边界框不重叠；暗色播放态、错误态、390px 与减少动态效果截图见[发音验证目录](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-27-pronunciation)。
 
 ## 2026-10-27 — 导入优先改版：先放进单词表，再看识别结果
 
@@ -105,7 +113,7 @@
 - 真实 HTA 填空/匹配 worksheet 不再被当成普通词表：检测到页码、词义错位或长释义被当单词时，第 2 步切换为「这份表要请 AI 读一下」，指导先复制短提示词、再把原文件发给 DeepSeek、最后粘回 `单词 | 词性 | 中文 | 英文` 结果；文件级解析失败也可走同一退路。
 - 导入不再等待 DeepSeek，也不需要 key；DeepSeek 补全只在「词表 → 进阶」里可选。顶部去掉准备页 / Import / 更多三入口，改为词表、设置、帮助三个专注面板。
 - 设置改为三张练习方式卡，发音、外观分开，直接前进折叠进进阶，重置移回词表。三张卡统一为「纯刷词 / 刷词+拼写错词 / 刷词+拼写全部」，测试与截图同步。新词表统一从认词开始，不再自动进入情景题；首次提示卡与一分钟教程移除。
-- 从导入页新增词表后按 Undo 恢复原学习现场；专项练习保留在结算页和词表面板。最终 88 项逻辑、62 项 UI 测试、ESLint 与生产构建全绿；DOCX/XLSX/粘贴、AI 补全、HTA worksheet 兜底、字段归类、390/280px、暗色与 200% 实机证据见 [导入优先改版记录](docs/flashvocab-import-first-2026-10-27.md#验证)。
+- 从导入页新增词表后按 Undo 恢复原学习现场；专项练习保留在结算页和词表面板。最终 88 项逻辑、62 项 UI 测试、ESLint 与生产构建全绿；DOCX/XLSX/粘贴、AI 补全、HTA worksheet 兜底、字段归类、390/280px、暗色与 200% 实机证据见 [导入优先改版记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-import-first-2026-10-27.md#验证)。
 
 ## 2026-10-27 — 修正 AI 英文释义被当成例句
 
@@ -124,7 +132,7 @@
 - 结算操作拆两层，练习入口改 2×2 网格；错项红标与正确项青绿均附文字，Undo 分时只留一个入口并转移键盘焦点。
 - 区分首次示例文案，隐藏缺料字段名，词库统一展示大小写，初见缺料改用独立次级提示。
 - 加强记忆卡留白和图注，新增默认关闭的认识直接前进开关，说明长词库的点击与键盘操作，省掉空词性占位。
-- 每项修改均通过 npm run check；最终为 77 项逻辑、60 项 UI 测试、ESLint 与构建全绿。实测与截图见 [UIUX 落实记录](docs/uiux-review-2026-10-20.md#codex-uiux-record)。
+- 每项修改均通过 npm run check；最终为 77 项逻辑、60 项 UI 测试、ESLint 与构建全绿。实测与截图见 [UIUX 落实记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/uiux-review-2026-10-20.md#codex-uiux-record)。
 
 ## 2026-10-20 — 落地重设计 P0–P2
 
@@ -132,7 +140,7 @@
 - 新增现场 MCQ、情景题、词库题和双向对位辨析，保留原学习现场；四项掌握度排序并持久保存，连续三次独立首答正确可毕业、可找回。
 - 导入新增命名波次，旧波次冷藏；可切换与期末全部复活，兼容旧资产和移出记录。轮次队列仍不持久化。
 - 接入可选 DeepSeek 导入/当前波次备料，原生 fetch、六词分批、完整验证后原子应用，可取消和撤销；key 只在页面内存。增加结构化 SVG 记忆图与可出题的原形例句验证，新字段兼容 JSON / Markdown。
-- 保留独立 dueRound、单槽 Undo、内置 24 词和同步发音契约；不增加运行时依赖。测试与实际验收记录见 [重设计规格](docs/flashvocab-redesign-2026-10-19.md#implementation)。P3 不在此次范围。
+- 保留独立 dueRound、单槽 Undo、内置 24 词和同步发音契约；不增加运行时依赖。测试与实际验收记录见 [重设计规格](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-redesign-2026-10-19.md#implementation)。P3 不在此次范围。
 - 最终 ESLint、76 项逻辑测试、48 项 UI 测试和生产构建全绿。真实 DeepSeek 双词备料、题型、独立页面保存与撤销均已复验；修复 Undo 后侧栏旧成功提示残留，撤销测试波次并清空 key。
 
 ## 2026-10-20 — 下一阶段重设计规格与 Codex Goal 交接

@@ -177,9 +177,15 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 `deckImport.js` 保留历史文本/Office 工具和旧存储 normalization，不再供界面直接猜测导入格式。已有资产的兼容读取不变；旧数据中误作单个例句的英文定义仍会修复。非 JSON 材料可通过显式 AI 转换入口生成固定 JSON 后预览，不做 worksheet 猜测。
 
+### 首次上手
+
 导入第 1 步默认展开「用 AI 整理词表」，先给两步人话动作，再显示「粘贴 / 文件」选择器；粘贴占位只写「在此粘贴 AI 回复」。复制 `buildWorksheetPrompt()`，把自己的词表文件或文字连同提示词发给 AI，再把返回内容贴回下方。隐私事实收进标题旁的 `InfoTip`。文件 input 始终挂载，点击「文件」在同一用户事件中调用 `fileRef.current.click()` 立即打开系统选择器；drop-card 保留拖放和重新选择，文案不要求学生理解 JSON，但文件限制不变。提示词同时覆盖文件与文字材料，不要求应用上传源文件，也不需要 API key。文件读取失败时仍保留页内粘贴 AI 回复的备用面板。
 
 `ImportView` 的 `learnerError()` 只把原始校验错误映射成带词条位置的人话，不修改 `parseJsonDeck()`。主导入、补全和备用回复失败后，`RevisionAssist` 调 `buildRevisionPrompt(reply, issue)`，把上次回复、原始问题和同一套输出规则复制给 AI；剪贴板失败时可展开手动复制。核对页、认词和拼写统一显示「缺中文释义」「缺英文释义」。
+
+首次打开时顶部只显示品牌。导入向导依次为「导入 → 核对 → 开始」，输入与核对阶段切换时焦点移到新标题。核对页显示词数、含中文释义的词数和前五个词，更多词可展开。补全资料可跳过，点击「开始背这 N 个词」直接进入认词。
+
+导入或加载示例后，第一张未翻开的卡显示一次思考提示，完成第一次判断后收起。从一组词的学习中打开添加流程，可用「返回学习」回到原现场。新增后可撤销，恢复原来的学习现场。
 
 ## 7. 导入时的 AI 补全
 
@@ -253,13 +259,13 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 第 3–15 节文案定稿后复核；完整输出见 [检查日志](validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](validation-2026-12-01-copy-final/)）。
+当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 第 3–15 节文案定稿后复核；完整输出见 [检查日志](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-copy-final)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
 `.github/workflows/ci.yml`：push 与 PR 触发，ubuntu-latest + Node 22，`npm ci` 后跑 `npm run check`。
 
-行为改动光跑测试不够：涉及布局、发音、导入的改动要在真实浏览器里跑生产构建验证，并把截图和日志放进 `docs/validation-<date>/`。历史证据按日期与主题归档在该目录下；当前题目解析修复的浏览器记录见 [2026-11-06 验证](validation-2026-11-06-quiz-feedback/README.md)。
+涉及布局、发音、导入的改动要在真实浏览器里验证生产构建。把截图和日志放在 Git 忽略的本地目录 `docs/validation-<date>/`，把实测结果与关键数据记入 [Updates](../Updates.md)。早期证据仍可通过固定提交查阅，当前题目解析修复的浏览器记录见 [2026-11-06 验证](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-06-quiz-feedback/README.md)。
 
 ## 12. 构建、部署与维护
 
@@ -279,7 +285,7 @@ npm run check       以上四步串联，交付门槛
 - **图标与分享图**：`favicon.svg` 与 192/512 PNG 是闪电标记，`og.png` 是 1200×630 的社交卡；品牌或 slogan 变化时重新生成，并同步 OG 的 `og:image:width/height`。
 - **搜索引擎收录**：代码只负责可抓取与结构化数据；Google Search Console 的域名验证、提交 sitemap、请求编入需要站点所有者操作。验证 token 的 `google-site-verification` meta 标签尚未加入仓库，验证后按需补到 `index.html`。
 
-本地验证：`npm run build` 后 `python3 -m http.server 4173 --directory dist`，确认 `/`、`/robots.txt`、`/sitemap.xml`、`/guide/`、`/favicon.svg`、`/og.png` 返回 200 且类型正确；再用 Chrome 检查 1280/390 宽度、明暗两种模式没有横向溢出、图片加载正常、控制台无报错。真实 Chrome 证据在 [validation-2026-10-31](validation-2026-10-31/README.md)。
+本地验证：`npm run build` 后 `python3 -m http.server 4173 --directory dist`，确认 `/`、`/robots.txt`、`/sitemap.xml`、`/guide/`、`/favicon.svg`、`/og.png` 返回 200 且类型正确；再用 Chrome 检查 1280/390 宽度、明暗两种模式没有横向溢出、图片加载正常、控制台无报错。真实 Chrome 证据在 [validation-2026-10-31](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-31/README.md)。
 
 ## 13. 常见改动的落点
 
@@ -303,4 +309,4 @@ npm run check       以上四步串联，交付门槛
 
 主按钮、次按钮、危险操作、认词和小练习选项、顶部矩形工具按钮、导入分页、文件拖放区及设置里的按钮式选项，沿用各自的 `border-radius`，并应用 [Figma 的 60% Corner smoothing](https://www.figma.com/blog/desperately-seeking-squircles/)。圆形按钮、胶囊开关、输入框和普通卡片沿用各自原有的样式。
 
-[`smoothButtonCorners.js`](../src/smoothButtonCorners.js) 定义控件选择器并按尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，[`index.css`](../src/index.css) 用它绘制填充和描边，保留原生焦点轮廓。空间不足时缩短平滑部分。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。见[生产构建验证](validation-2026-12-01-button-smoothing/README.md)。
+[`smoothButtonCorners.js`](../src/smoothButtonCorners.js) 定义控件选择器并按尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，[`index.css`](../src/index.css) 用它绘制填充和描边，保留原生焦点轮廓。空间不足时缩短平滑部分。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。见[生产构建验证](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-button-smoothing/README.md)。

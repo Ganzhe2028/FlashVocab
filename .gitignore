@@ -9,3 +9,6 @@ __pycache__/
 coverage/
 docs/imgs
 .playwright-cli/
+
+# Local browser validation artifacts
+/docs/validation-*/

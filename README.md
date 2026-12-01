@@ -123,7 +123,7 @@ npm run build    # 产物在 dist/
 
 - 技术文档：[docs/TECHNICAL.md](docs/TECHNICAL.md)（架构、数据模型、学习算法、导入管线、题目生成、测试与部署）
 - 版本变更：[Updates.md](Updates.md)
-- 产品规格与实施记录：[首次上手](docs/flashvocab-import-first-2026-10-27.md#first-run-2026-11-26)、[重设计实施记录](docs/flashvocab-redesign-2026-10-19.md#implementation)
+- 现行流程规格见[首次上手](docs/TECHNICAL.md#首次上手)和[学习算法](docs/TECHNICAL.md#5-学习算法)。
 - 开发约定：[AGENTS.md](AGENTS.md)。各次改动的浏览器验证见[版本变更](Updates.md)中的对应条目。
 
 ## 已知边界
