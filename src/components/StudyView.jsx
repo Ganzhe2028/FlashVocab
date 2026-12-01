@@ -135,7 +135,7 @@ export function StudyActions({ revealed, studyResult, onChoose, onAdvance }) {
       ) : null}
     </div>
   ) : (
-    <div className="study-actions study-choice-actions" aria-label="认词选择">
+    <div className="study-actions" aria-label="认词选择">
       <button type="button" className="choice-action" onClick={() => onChoose(true)}>
         <span>认识</span><kbd>Q</kbd>
       </button>

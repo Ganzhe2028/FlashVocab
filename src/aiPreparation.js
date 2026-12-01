@@ -1,5 +1,5 @@
 import { getCounterpartTerm, maskTarget } from "./questionBuilder.js";
-import { normalizeDeck } from "./utils/deckImport.js";
+import { normalizeDeck } from "./utils/deckData.js";
 import { MEMORY_ICONS, normalizeMemorySketch } from "./memorySketch.js";
 
 export const DEEPSEEK_ENDPOINT = "https://api.deepseek.com/chat/completions";

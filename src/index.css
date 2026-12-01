@@ -137,12 +137,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   letter-spacing: -0.025em;
 }
 
-.brand span {
-  color: var(--teal);
-  margin-left: 4px;
-  font-size: 0.72em;
-}
-
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .wave-name { display: block; width: 100%; min-height: 44px; margin: 8px 0 20px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
 .wave-list { list-style: none; display: grid; gap: 18px; padding: 0; }
@@ -150,9 +144,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .wave-list li > span { color: var(--ink-secondary); font-size: 0.88rem; }
 .ai-preparation { margin-block: 18px; }
 .ai-preparation > .secondary-action { display: block; margin-top: 18px; }
-.ai-preparation-details { margin-block: 20px; }
-.ai-preparation-details > summary { cursor: pointer; color: var(--teal-dark); padding-block: 12px; }
-.file-button:has(input:disabled) { opacity: 0.5; pointer-events: none; }
 .header-button, .github-link, .icon-button {
   border: 0;
   background: transparent;
@@ -352,7 +343,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .insight-content p { margin: 0 0 15px; color: var(--ink-soft); line-height: 1.7; }
 .insight-content strong { display: block; margin-bottom: 4px; color: var(--ink); font-size: 0.82rem; }
 
-.study-actions, .spell-actions, .status-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 34px; }
+.spell-actions, .status-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 34px; }
 .primary-action, .secondary-action, .tertiary-action, .danger-action, .choice-action {
   min-height: 46px;
   display: inline-flex;
@@ -366,12 +357,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 }
 .primary-action { border: 1px solid; --button-stroke: var(--teal); --button-fill: var(--teal); color: var(--on-accent); box-shadow: 0 7px 20px var(--accent-shadow); }
 .primary-action:hover:not(:disabled) { --button-fill: var(--teal-dark); }
-.study-choice-actions {
-  width: min(100%, 520px);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
 .choice-action {
   width: 100%;
   justify-content: space-between;
@@ -424,11 +409,7 @@ kbd { padding: 2px 7px; border: 1px solid var(--kbd-border); border-bottom-width
 
 .status-view { padding-top: clamp(20px, 5vh, 56px); }
 .status-view h1 { margin: 0; max-width: 15ch; font-size: clamp(2.35rem, 5vw, 3.35rem); line-height: 1.08; letter-spacing: -0.045em; }
-.prepare-note { max-width: 540px; margin: 13px 0 0; color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
-.file-button { position: relative; overflow: hidden; cursor: pointer; }
-.file-button input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .field-label { color: var(--muted); font-size: 0.86rem; font-weight: 670; }
-.field-help { display: block; color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
 textarea {
   width: 100%;
   resize: vertical;
@@ -442,7 +423,6 @@ textarea {
 .panel-message { margin: 14px 0 0; color: var(--teal-dark); line-height: 1.5; }
 .sample-link { margin-top: 22px; }
 .page-notice { margin: -20px 0 20px; color: var(--teal-dark); font-size: 0.86rem; }
-.page-notice.learning-hint { color: var(--muted); }
 
 .progress-footer {
   width: min(700px, calc(100% - 40px));
@@ -495,7 +475,7 @@ textarea {
 .panel-section { padding: 24px 0; border-top: 1px solid var(--line); }
 .panel-section-first { border-top: 0; }
 .panel-section h3, .confirm-box h3 { margin: 0 0 8px; font-size: 1rem; }
-.panel-section > p, .confirm-box p, .setting-note { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+.panel-section > p, .confirm-box p { margin: 0 0 16px; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
 .panel-section textarea { margin: 8px 0 10px; }
 .panel-section > .field-label { display: block; margin-block: 16px 8px; }
 .button-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -516,9 +496,6 @@ textarea {
 .switch-row small { color: var(--muted); line-height: 1.4; }
 .switch-row input:not(.switch-input) { width: 42px; height: 24px; accent-color: var(--teal); }
 .quick-known-setting { margin-block: 22px; }
-.theme-setting { display: grid; gap: 10px; margin: 22px 0 0; padding: 20px 0 0; border: 0; border-top: 1px solid var(--line); }
-.theme-setting legend { padding: 0; color: var(--ink); font-size: 0.92rem; font-weight: 700; }
-.theme-setting > .setting-note { margin: -3px 0 2px; }
 .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-soft); }
 .theme-options label { position: relative; cursor: pointer; }
 .theme-options input { position: absolute; opacity: 0; pointer-events: none; }
@@ -781,18 +758,6 @@ textarea {
 .preview-meaning { color: var(--ink-secondary); font-size: 0.84rem; line-height: 1.45; overflow-wrap: anywhere; }
 .preview-meaning small { display: block; margin-top: 2px; color: var(--coral-ink); font-size: 0.74rem; }
 .preview-more { margin-top: 10px; font-size: 0.8rem; }
-.skipped-details {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface-soft);
-}
-.skipped-details summary { cursor: pointer; color: var(--ink); font-size: 0.82rem; font-weight: 660; }
-.skipped-details ul { display: grid; gap: 7px; margin: 12px 0; padding: 0; list-style: none; }
-.skipped-details li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; }
-.skipped-details code { color: var(--ink-soft); font-size: 0.76rem; overflow-wrap: anywhere; }
-.skipped-details li span { color: var(--muted); font-size: 0.7rem; }
 .import-start { width: 100%; margin-top: 28px; min-height: 52px; font-size: 1rem; }
 
 @keyframes import-step-in {
@@ -918,8 +883,7 @@ textarea {
   .reading-column { width: min(100% - 28px, 700px); padding: 40px 0 72px; }
   .word-heading { font-size: clamp(2.7rem, 14vw, 3.6rem); }
   .answer { margin-top: 36px; }
-  .study-actions, .spell-actions, .status-actions { align-items: stretch; }
-  .study-actions .primary-action, .study-actions .secondary-action { flex: 1 1 44%; }
+  .spell-actions, .status-actions { align-items: stretch; }
   .progress-footer { width: calc(100% - 28px); padding-bottom: 30px; }
   .manage-panel { padding: 22px 18px 44px; }
   .panel-header { top: -22px; margin: -22px -18px 0; padding: 22px 18px 14px; }
@@ -931,12 +895,9 @@ textarea {
 }
 
 @media (max-width: 430px) {
-  .brand span { display: none; }
   .app-header { align-items: flex-start; gap: 8px; }
   .brand { flex: none; padding-top: 9px; }
   .header-actions { flex-wrap: wrap; justify-content: flex-end; }
-  .study-choice-actions { grid-template-columns: 1fr; }
-  .study-actions .primary-action, .study-actions .secondary-action, .study-actions .tertiary-action,
   .spell-actions .primary-action, .spell-actions .tertiary-action,
   .status-actions > * { width: 100%; }
   .shortcut-list div { grid-template-columns: 1fr; gap: 3px; }
@@ -946,7 +907,6 @@ textarea {
   .import-steps { font-size: 0.74rem; }
   .fill-heading-row { flex-direction: column; gap: 6px; }
   .fill-panel, .assist-panel { padding: 16px; }
-  .skipped-details li { grid-template-columns: 1fr; gap: 2px; }
 }
 
 @media (max-width: 300px) {
@@ -1034,12 +994,16 @@ textarea {
 .progress-footer .study-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
   gap: 10px;
   width: 100%;
   margin: 0 0 12px;
 }
 .progress-footer .study-actions button { width: 100%; min-height: 48px; justify-content: space-between; }
 .progress-footer .study-actions button:only-child { grid-column: 1 / -1; }
+@media (max-width: 700px) {
+  .progress-footer .study-actions { align-items: stretch; }
+}
 @media (max-width: 430px) {
   .progress-footer .study-actions button { gap: 3px; padding: 8px; font-size: 14px; }
   .progress-footer .study-actions kbd { padding: 1px 3px; min-width: 16px; }

@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
 import App from "./App.jsx";
-import { createCardIds } from "./learningAlgorithm.js";
+import { createCardIds } from "./cardIdentity.js";
 import {
   DECK_STORAGE_KEY,
   DECK_STORAGE_VERSION,
@@ -293,6 +293,36 @@ describe("FlashVocab 3.0", () => {
     expect(
       JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck,
     ).toHaveLength(2);
+  });
+
+  test("file recovery offers a revision prompt and saves the corrected deck only on confirmation", async () => {
+    render(<App />);
+    const storedBefore = window.localStorage.getItem(DECK_STORAGE_KEY);
+    fireEvent.change(document.querySelector('input[type="file"]'), {
+      target: { files: [{ name: "words.md" }] },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "改用粘贴 AI 回复" }));
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "先用 AI 整理词表" }));
+    expect(screen.getByText("words.md")).toBeTruthy();
+
+    const reply = '[{"meaningZh":"第一项"}]';
+    const replyField = screen.getByRole("textbox", { name: "AI 回复" });
+    fireEvent.change(replyField, { target: { value: reply } });
+    fireEvent.click(screen.getByRole("button", { name: "生成词表" }));
+    expect(screen.getByRole("alert").textContent).toContain("缺少单词");
+    fireEvent.click(screen.getByRole("button", { name: "复制给 AI 重改" }));
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenLastCalledWith(
+      expect.stringContaining(reply),
+    ));
+
+    const corrected = "```json\n" + JSON.stringify([alpha]) + "\n```";
+    fireEvent.change(replyField, { target: { value: corrected } });
+    fireEvent.click(screen.getByRole("button", { name: "生成词表" }));
+    expect(screen.getByRole("heading", { name: "核对词表" })).toBeTruthy();
+    expect(window.localStorage.getItem(DECK_STORAGE_KEY)).toBe(storedBefore);
+    fireEvent.click(screen.getByRole("button", { name: "开始背这 1 个词" }));
+    expect(currentWordButton().textContent).toBe("alpha");
+    expect(JSON.parse(window.localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck[0].term).toBe("Alpha");
   });
 
   test("a bad second JSON entry cannot silently import the valid first entry", async () => {

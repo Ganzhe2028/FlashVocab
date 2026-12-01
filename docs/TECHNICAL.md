@@ -21,7 +21,7 @@
 ## 1. 技术栈与产物
 
 - **React 18 + Vite 8** 的单页应用，没有 router、没有状态管理库、没有 UI 组件库、没有 CSS 框架。
-- 运行时依赖只有 `react` 和 `react-dom`。Office 文件的解包、XML 解析、CSV/文本解析全部手写在仓库里，没有引入 `jszip` / `xlsx` / `papaparse`。
+- 运行时依赖只有 `react` 和 `react-dom`。
 - 引擎要求：Node `^20.19.0 || >=22.12.0`（Vite 8 的要求）。本机默认 `node` 可能偏旧，用 Homebrew 的 `node@22` 跑构建更稳。
 - 构建产物在 `dist/`，**已纳入版本控制**，发布前需 `npm run build` 后一起提交。
 - 线上：<https://bdc.isaacbao.cn>（静态托管，无后端）。
@@ -33,6 +33,7 @@
 src/
   App.jsx                 组合 reducer、持有存储/剪贴板/下载/发音等全部副作用
   learningAlgorithm.js    状态机、队列、评分、休整、Undo 槽
+  cardIdentity.js         按原词表顺序计算稳定卡片 ID
   mastery.js              掌握度、优先级、毕业判定
   waveModel.js            词表波次（分组）元数据
   questionBuilder.js      四种练习题的构建与选项洗牌
@@ -40,7 +41,7 @@ src/
   memorySketch.js         记忆图数据结构校验（保留能力，认词页不渲染）
   smoothButtonCorners.js  矩形按钮的圆角遮罩
   components/
-    ImportView.jsx        三步向导、识别预览、AI 补全、worksheet 救援
+    ImportView.jsx        三步向导、识别预览、AI 补全、文件读取失败后的 AI 整理
     StudyView.jsx         认词
     SpellView.jsx         拼写
     QuestionView.jsx      小练习
@@ -58,9 +59,9 @@ src/
     learningStorage.js    词表与移出记录的持久化与校验
     masteryStorage.js     掌握度的持久化与校验
   utils/
-    deckImport.js         文件解包、文本解析、导出
+    deckData.js           词条规范化、旧存储字段兼容、Markdown 导出
     jsonDeck.js           固定 JSON 校验和模板
-    importFill.js         导入时补全的提示词、解析、合并、校验、worksheet 检测
+    importFill.js         导入时补全的提示词、解析、合并、校验
   data/baseDeck.js        内置 24 词示例词表
   prompts/                复制给 AI 的提示词模板（深度理解）
 public/
@@ -70,7 +71,7 @@ public/
   og.png                  1200×630 社交分享图
   guide/index.html        静态使用说明页（自带样式、canonical、FAQ 结构化数据）
   guide/images/           说明页复用的两张界面截图
-docs/                     规格、设计、以及每次改版的验证证据
+docs/                     现行技术文档、README 截图、本地验证目录
 vocab.md                  内置词表的人工可读版本
 Updates.md                面向用户和开发者的版本变更
 AGENTS.md                 开发约定、交付要求与规格索引（每次任务开始先读）
@@ -105,7 +106,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 稳定 ID
 
-`createCardIds()` 用 `term + pos + meaning + meaningZh`（非 legacy 波次再加 `waveId`）做 FNV-1a 哈希，同签名的重复词追加序号，得到 `card-<hash36>-<n>`。ID 是掌握度、移出记录、Undo 的锚点，**改这个签名等于让所有历史掌握度错位**，属于破坏性改动。
+[`cardIdentity.js`](../src/cardIdentity.js) 的 `createCardIds()` 用 `term + pos + meaning + meaningZh`（非 legacy 波次再加 `waveId`）做 FNV-1a 哈希，同签名的重复词追加序号，得到 `card-<hash36>-<n>`。ID 是掌握度、移出记录、Undo 的锚点，**改这个签名等于让所有历史掌握度错位**，属于破坏性改动。
 
 ### 存储键
 
@@ -175,7 +176,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 可选文本字段必须是字符串，examples 必须是 sentence/focus 对象数组且 focus 在 sentence 中原样出现（允许空 focus）；distractors/usageTags 是字符串数组；contrastScenarios 是 scenario/answer/explanation 对象数组。未知自定义字段保留。校验整份通过才进入预览，一条有错就整份拒绝并指出序号和字段，不静默跳词。预览不保存，明确开始才提交。
 
-`deckImport.js` 保留历史文本/Office 工具和旧存储 normalization，不再供界面直接猜测导入格式。已有资产的兼容读取不变；旧数据中误作单个例句的英文定义仍会修复。非 JSON 材料可通过显式 AI 转换入口生成固定 JSON 后预览，不做 worksheet 猜测。
+`deckData.js` 负责词条规范化和 Markdown 导出。读取已有本地词表时，它兼容旧字段名并修复被误存为单个例句的英文定义。非 JSON 材料可用 AI 整理入口转换为固定 JSON 再核对。Markdown 导出供阅读，词表备份与再导入使用 JSON。
 
 ### 首次上手
 
@@ -199,7 +200,6 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | `buildRevisionPrompt(reply, issue)` | 带回上次回复与原始问题，要求保留原词和正确资料、完整重改，仍使用同一 JSON 模板和规则 |
 | `parseMaterialReply(text)` | 调用 parseJsonDeck，同正式导入使用一套严格 JSON 校验 |
 | `mergeFilledEntries()` | 按词（大小写不敏感）只填缺失字段，不覆盖已有内容 |
-| `detectWorksheetMismatch()` | 历史检测工具；当前导入界面不再猜测 |
 
 三种提示词都要求新写的两条例句沿用词表给出的词义。目标词以外尽量用 A2 左右的日常词，允许一个简单从句。模型写完后要遮住目标词，检查能否从句中的动作、原因或结果推断词义。阅读难度属于生成要求。
 
@@ -259,7 +259,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、79 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 第 3–15 节文案定稿后复核；完整输出见 [检查日志](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](https://github.com/Ganzhe2028/FlashVocab/tree/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-copy-final)）。
+当前基线：**89 项 Node 测试、80 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 代码清理后复核，见 [Updates](../Updates.md)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
@@ -293,7 +293,7 @@ npm run check       以上四步串联，交付门槛
 | --- | --- |
 | 改认词 / 拼写的流程或快捷键 | `learningAlgorithm.js` 的 reducer + `hooks/useAppKeyboard.js`，再改 `App.test.jsx` |
 | 改休整、毕业、排序规则 | `learningAlgorithm.js` 的 `recordReview` / `buildRoundCardIds`、`mastery.js` |
-| 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。旧 Office 与文本解析工具在 `utils/deckImport.js`。 |
+| 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。本地旧词表兼容和 Markdown 导出见 `utils/deckData.js`。 |
 | 改 AI 补全的提示词或解析 | `utils/importFill.js`，校验规则是硬约束，放松前先想清楚会不会写入坏数据 |
 | 改深度理解提示词（Shift＋单击复制） | `src/prompts/deep-understanding.md`；复制时自动追加当前单词。改完 `npm run build` 并提交 `dist/`，推送后托管平台重新构建才会生效 |
 | 加一种题型 | `questionBuilder.js` 加构造器 + `QuestionView` 加渲染 + 结算页入口 |

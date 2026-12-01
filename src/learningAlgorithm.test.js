@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createCardIds } from "./cardIdentity.js";
 import {
   buildExportDeck,
   buildRoundCardIds,
-  createCardIds,
   createInitialState,
   getCurrentStudyCardId,
   findNextUnscoredCardIndex,
@@ -423,6 +423,27 @@ test("one-card and two-card all-resting states advance empty rounds with a bound
     assert.equal(next.completedRounds.study, 3);
     assert.equal(next.completedRounds.spell, 3);
   }
+});
+
+test("round recovery resumes recognition after the bounded search finds no playable cards", () => {
+  const initial = createInitialState({ assets: { sourceDeck: deck.slice(0, 1) } });
+  const [cardId] = initial.studyQueueIds;
+  const state = {
+    ...initial,
+    mode: "spell",
+    spellingMode: "off",
+    spellQueueIds: [cardId],
+    spellResult: "correct",
+    learningState: { [cardId]: { study: { hidden: true, dueRound: NaN } } },
+  };
+
+  const next = learningReducer(state, { type: "ADVANCE_SPELL", random: almostOne });
+  assert.equal(next.mode, "summary");
+  assert.equal(next.roundNextMode, "study");
+  assert.deepEqual(next.completedRounds, { study: 4, spell: 1 });
+  assert.deepEqual(next.studyQueueIds, [cardId]);
+  assert.equal(next.spellResult, null);
+  assert.equal(next.notice, "继续练习。");
 });
 
 test("removing and restoring the last card enters and leaves the explicit empty state", () => {

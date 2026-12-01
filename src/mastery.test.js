@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createCardIds } from "./cardIdentity.js";
 import { recordMastery } from "./mastery.js";
-import { buildRoundCardIds, createCardIds, createInitialState, learningReducer } from "./learningAlgorithm.js";
+import { buildRoundCardIds, createInitialState, learningReducer } from "./learningAlgorithm.js";
 
 test("mastery tracks first-answer streak, failures, fuzzy judgments, and measured time independently", () => {
   let mastery = recordMastery({}, "a", true, 1000);
