@@ -1,3 +1,4 @@
+import { shortcutLabel } from "../shortcuts.js";
 import { getHighlightedSentence } from "./highlightSentence.js";
 import { selectExamples } from "../learningAlgorithm.js";
 
@@ -122,25 +123,25 @@ export default function StudyView({
   );
 }
 
-export function StudyActions({ revealed, studyResult, onChoose, onAdvance }) {
+export function StudyActions({ shortcuts, revealed, studyResult, onChoose, onAdvance }) {
   return revealed ? (
     <div className="study-actions" aria-label="答案页操作">
       <button type="button" className="primary-action" onClick={() => onAdvance()}>
-        <span>下一个</span><kbd>Q</kbd>
+        <span>下一个</span><kbd>{shortcutLabel(shortcuts.known)}</kbd>
       </button>
       {studyResult === true ? (
         <button type="button" className="secondary-action coral" onClick={() => onAdvance(false)}>
-          <span>记错了</span><kbd>E</kbd>
+          <span>记错了</span><kbd>{shortcutLabel(shortcuts.unknown)}</kbd>
         </button>
       ) : null}
     </div>
   ) : (
     <div className="study-actions study-choice-actions" aria-label="认词选择">
       <button type="button" className="choice-action" onClick={() => onChoose(true)}>
-        <span>认识</span><kbd>Q</kbd>
+        <span>认识</span><kbd>{shortcutLabel(shortcuts.known)}</kbd>
       </button>
       <button type="button" className="choice-action" onClick={() => onChoose(false)}>
-        <span>不认识</span><kbd>E</kbd>
+        <span>不认识</span><kbd>{shortcutLabel(shortcuts.unknown)}</kbd>
       </button>
     </div>
   );

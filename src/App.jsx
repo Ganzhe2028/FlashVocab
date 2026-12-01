@@ -1,3 +1,4 @@
+import { isShortcut } from "./shortcuts.js";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import ManagePanel from "./components/ManagePanel.jsx";
 import AIPreparationControls from "./components/AIPreparationControls.jsx";
@@ -67,6 +68,17 @@ export default function App() {
           : null,
       }),
   );
+  const [shortcuts, setShortcuts] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("flashvocab-shortcuts-v1"));
+      if (saved && isShortcut(saved.known) && isShortcut(saved.unknown) && saved.known !== saved.unknown) return saved;
+    } catch { /* Use defaults when storage is unavailable or invalid. */ }
+    return { known: "Q", unknown: "E" };
+  });
+  const updateShortcuts = (value) => {
+    setShortcuts(value);
+    try { localStorage.setItem("flashvocab-shortcuts-v1", JSON.stringify(value)); } catch { /* Keep the setting for this session. */ }
+  };
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelSection, setPanelSection] = useState("deck");
   const [panelConfirmRequest, setPanelConfirmRequest] = useState(null);
@@ -325,6 +337,7 @@ export default function App() {
   }, []);
 
   useAppKeyboard({
+    shortcuts,
     mode: state.mode,
     revealed: state.revealed,
     panelOpen,
@@ -474,7 +487,7 @@ export default function App() {
 
       {progress ? (
         <footer className="progress-footer">
-          {studying && <StudyActions revealed={state.revealed} studyResult={state.studyResult} onChoose={chooseStudy} onAdvance={advanceStudy} />}
+          {studying && <StudyActions shortcuts={shortcuts} revealed={state.revealed} studyResult={state.studyResult} onChoose={chooseStudy} onAdvance={advanceStudy} />}
           <div className="progress-meta"><span>{progress.label}</span><span>{progress.current} / {progress.total}</span></div>
           <div className="progress-track" aria-label={`${progress.label}进度 ${progress.current} / ${progress.total}`} role="progressbar" aria-valuemin="1" aria-valuemax={progress.total} aria-valuenow={progress.current}>
             <span style={{ width: `${(progress.current / progress.total) * 100}%` }} />
@@ -498,6 +511,8 @@ export default function App() {
         autoPronounceEnabled={state.autoPronounceEnabled}
         spellingMode={state.spellingMode}
         quickKnownEnabled={state.quickKnownEnabled}
+        shortcuts={shortcuts}
+        onSetShortcuts={updateShortcuts}
         themePreference={themePreference}
         pronunciationSupported={pronunciationSupported}
         message={panelMessage}

@@ -188,6 +188,32 @@ const enableAI = (apiKey = "test-key-not-a-secret") => {
 };
 
 describe("FlashVocab 3.0", () => {
+  test("recognition shortcuts can be changed, reject conflicts, and persist", () => {
+    saveAssets([alpha, beta]);
+    const app = render(<App />);
+    openSettings();
+    const known = screen.getByRole("button", { name: "设置认识快捷键" });
+    fireEvent.click(known);
+    fireEvent.keyDown(known, { key: "e", code: "KeyE" });
+    expect(screen.getByText("这个按键已被使用，请选择其他按键。")).toBeTruthy();
+    fireEvent.keyDown(known, { key: "a", code: "KeyA" });
+    const unknown = screen.getByRole("button", { name: "设置不认识快捷键" });
+    fireEvent.click(unknown);
+    fireEvent.keyDown(unknown, { key: "d", code: "KeyD" });
+    closePanel();
+    expect(screen.getByRole("button", { name: "认识 A" })).toBeTruthy();
+    press("q", "KeyQ");
+    expect(screen.queryByRole("button", { name: /下一个/ })).toBeNull();
+    press("a", "KeyA");
+    expect(screen.getByRole("button", { name: "下一个 A" })).toBeTruthy();
+    app.unmount();
+    render(<App />);
+    expect(screen.getByRole("button", { name: "不认识 D" })).toBeTruthy();
+    openSettings();
+    fireEvent.click(screen.getByRole("button", { name: "恢复默认" }));
+    closePanel();
+    expect(screen.getByRole("button", { name: "认识 Q" })).toBeTruthy();
+  });
   test.each(["", "[AL-fuh]"])(
     "missing part of speech leaves no placeholder and retains supplied pronunciation (%s)",
     (respell) => {
