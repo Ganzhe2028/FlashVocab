@@ -10,7 +10,8 @@ Read this guide at the start of each task, then open the sections relevant to th
 - For changes to the learning design, consult the [redesign implementation and acceptance checks](docs/flashvocab-redesign-2026-10-19.md#implementation). The [3.0 rewrite](docs/flashvocab-3-rewrite-plan.md) explains the original architecture. Later shipped decisions take precedence over earlier design proposals, UI reviews and task notes.
 
 For queue and Undo edge cases, consult the [reducer tests](src/learningAlgorithm.test.js). The [UI tests](src/App.test.jsx) exercise these flows through the keyboard, settings and deck panel. Prior changes and their dated browser evidence are indexed in [Updates.md](Updates.md).
-After each task, commit the changes. No need to ask if you are approved to commit. Do not push automatically
+
+After each task, commit the changes. No need to ask if you are approved to commit. Do not push automatically.
 
 ## Interface development
 
