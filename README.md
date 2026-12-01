@@ -121,10 +121,9 @@ npm run build    # 产物在 dist/
 
 `./run.sh` 会在缺依赖时自动安装并启动开发服务器。
 
-- 技术文档：[docs/TECHNICAL.md](docs/TECHNICAL.md)（架构、数据模型、学习算法、导入管线、题目生成、测试与部署）
-- 版本变更：[Updates.md](Updates.md)
-- 现行流程规格见[首次上手](docs/TECHNICAL.md#首次上手)和[学习算法](docs/TECHNICAL.md#5-学习算法)。
-- 开发约定：[AGENTS.md](AGENTS.md)。各次改动的浏览器验证见[版本变更](Updates.md)中的对应条目。
+- [技术文档](docs/TECHNICAL.md)包含首次上手、学习算法、数据存储、测试和部署。
+- [版本变更](Updates.md)包含历次改动、浏览器验证与旧版设计资料。
+- [开发约定](AGENTS.md)涵盖代码、界面、词库和交付。
 
 ## 已知边界
 

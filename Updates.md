@@ -1,5 +1,7 @@
 # Updates
 
+每条记录描述当时的产品行为和验收结果。现行规则见[技术文档](docs/TECHNICAL.md)，使用方法见 [README](README.md)。
+
 ## 2026-12-01 — 清理导入、学习队列与旧样式
 
 - 删除退出正式流程的 Office、CSV、Markdown 与宽松文本解析器，以及导入页用不到的状态。保留严格 JSON 校验、文件失败后的 AI 整理、旧词表读取和 Markdown 导出。

@@ -31,7 +31,7 @@
 
 ```
 src/
-  App.jsx                 组合 reducer、持有存储/剪贴板/下载/发音等全部副作用
+  App.jsx                 组合视图、分发学习动作、协调应用层副作用
   learningAlgorithm.js    状态机、队列、评分、休整、Undo 槽
   cardIdentity.js         按原词表顺序计算稳定卡片 ID
   mastery.js              掌握度、优先级、毕业判定
@@ -81,7 +81,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 **单一 reducer + 一个 mode。** 状态机的 `mode` 取值是 `prepare | study | spell | pause | summary | quiz | mastered | empty`，视图完全由它决定，没有路由。
 
-**副作用全部收敛在 `App.jsx`**：localStorage 读写、剪贴板、文件下载、发音、AI 请求、Undo 计时。子组件只发 action。
+**副作用按归属放置。** `App.jsx` 协调词表和进度存储、学习页面的复制与下载、发音、DeepSeek 请求及 Undo 计时。导入页处理文件读取、导入提示词复制和步骤焦点，外观偏好由 `useThemePreference` 读写。
 
 **事件分发里只计算一次 transition。** 学习相关的发音必须和触发它的那次按键同步，所以 `App.jsx` 先在事件处理器里算出下一个 state，念完再提交；不允许在 effect 里补发音（原因见[发音](#10-发音)）。
 
@@ -113,15 +113,15 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | 键 | 内容 | 版本 |
 | --- | --- | --- |
 | `flashvocab-3-assets-v1` | `{ version, sourceDeck, removedCardIds, waves }` | schema `2` |
-| `flashvocab-mastery-v1` | 每词 `{ streak, mistakes, fuzzy, lastSeen }` | — |
+| `flashvocab-mastery-v1` | `{ version, mastery }`，其中每词为 `{ streak, mistakes, fuzzy, lastSeen }` | schema `1` |
 | `flashvocab-theme-v1` | `system` / `light` / `dark` | — |
 | `vocab2-learning-v1` | 旧版词表与移出记录，只读、不删 | legacy |
 
 - schema `1` 读入时迁移成无日期的 W1 波次，ID 与移出记录不变。
-- 当前键不存在时才回退读 legacy 键；两个键都不写回旧键。
-- 写入前都经过 `normalize*` 校验，损坏的数据整体丢弃并给出提示，不做部分修补。
+- 当前词表键缺失时才读 legacy 键。保存一律写当前键。
+- 词表顶层结构错误或词条中有非对象项时拒绝整份。无效或重复的移出 ID 会被过滤。掌握度无法读取时使用空记录并提示，单词记录内的无效计数归零。无效的外观值回退到跟随系统。
 - 默认选中「认词+拼错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。
-- 刷新页面会重置会话态（队列、当前卡、答案展开、拼写输入、偏好、Undo、API key），但保留上述三个键。
+- 刷新会重置队列、当前卡、答案展开、拼写输入、会话内学习设置、Undo 和 API key。词表、掌握度和外观选择从各自的存储键恢复。
 
 ## 5. 学习算法
 
@@ -157,7 +157,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 空轮保护
 
-一整轮都没有可推进的卡时，`findNextUnscoredCardIndex()` 返回 `-1`，reducer 走「本轮完成」而不是死循环。轮次推进有上界。
+`findNextUnscoredCardIndex()` 找不到未计分的卡时返回 `-1`，认词还会先完成待做的加练。进入下一轮时，reducer 以当前卡片最远的休整到期轮次限制搜索次数，达到上限时按有效卡片重排，跳过休整限制。
 
 ### 认词快捷键
 
@@ -265,7 +265,7 @@ npm run check       以上四步串联，交付门槛
 
 `.github/workflows/ci.yml`：push 与 PR 触发，ubuntu-latest + Node 22，`npm ci` 后跑 `npm run check`。
 
-涉及布局、发音、导入的改动要在真实浏览器里验证生产构建。把截图和日志放在 Git 忽略的本地目录 `docs/validation-<date>/`，把实测结果与关键数据记入 [Updates](../Updates.md)。早期证据仍可通过固定提交查阅，当前题目解析修复的浏览器记录见 [2026-11-06 验证](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-11-06-quiz-feedback/README.md)。
+涉及布局、发音、导入的改动要在真实浏览器里验证生产构建。把截图和日志放在 Git 忽略的本地目录 `docs/validation-<date>/`，把实测结果与关键数据记入 [Updates](../Updates.md)。历史验证链接在对应日期的更新条目。
 
 ## 12. 构建、部署与维护
 
@@ -298,7 +298,7 @@ npm run check       以上四步串联，交付门槛
 | 改深度理解提示词（Shift＋单击复制） | `src/prompts/deep-understanding.md`；复制时自动追加当前单词。改完 `npm run build` 并提交 `dist/`，推送后托管平台重新构建才会生效 |
 | 加一种题型 | `questionBuilder.js` 加构造器 + `QuestionView` 加渲染 + 结算页入口 |
 | 改文案 / 布局 | 组件 + `index.css`，注意 390px、280px、200% 放大和减少动态效果四种状态 |
-| 改 SEO / 收录相关 | `index.html` 的 head、`public/` 的 `robots.txt`/`sitemap.xml`/`guide/`，按 12.1 本地验证；功能变化时同步说明页与 sitemap `lastmod` |
+| 改 SEO / 收录相关 | `index.html` 的 head、`public/` 的 `robots.txt`/`sitemap.xml`/`guide/`，按 [12.1 搜索收录](#121-搜索收录google-seo) 本地验证。改动说明页时更新 sitemap `lastmod`。 |
 | 换存储结构 | `storage/*` 与[数据模型与存储](#4-数据模型与存储)；必须写迁移，并且不能改卡片 ID 的签名 |
 
 ### 认词页布局
