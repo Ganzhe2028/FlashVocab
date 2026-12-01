@@ -160,7 +160,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 认词快捷键
 
-认识和不认识的快捷键可在设置中录入不同的按键，存入 localStorage 的 `flashvocab-shortcuts-v1`，默认 Q / E。无效或重复配置回退默认值；恢复默认不会改变学习进度。
+认识和不认识的快捷键可在设置中录入不同的按键，存入 localStorage 的 `flashvocab-shortcuts-v1`，默认 Q / E。无效或重复配置回退默认值；恢复默认不会改变学习进度。点击快捷键按钮时保留焦点，直到录入、取消或用户移开焦点。
 
 认词默认使用 `Q` / `E`，可在设置中修改，答案页沿用相同按键：
 
@@ -255,7 +255,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、80 项 UI 测试、ESLint、生产构建全绿**（本次快捷键改动后复核；此前文案定稿输出见 [检查日志](validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](validation-2026-12-01-copy-final/)）。
+当前基线：**100 项 Node 测试、81 项 UI 测试、ESLint、生产构建全绿**（本次快捷键改动后复核；此前文案定稿输出见 [检查日志](validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](validation-2026-12-01-copy-final/)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 

@@ -299,7 +299,7 @@ export default function ManagePanel({
                   <div className="shortcut-setting" key={action}>
                     <span>{label}</span>
                     <button type="button" className="shortcut-key" aria-label={`设置${label}快捷键`} aria-pressed={editingShortcut === action}
-                      onClick={() => { setEditingShortcut(action); setShortcutMessage("请按下新按键。"); }}
+                      onClick={(event) => { event.currentTarget.focus(); setEditingShortcut(action); setShortcutMessage("请按下新按键。"); }}
                       onKeyDown={(event) => captureShortcut(event, action)}
                       onBlur={() => setEditingShortcut(null)}>
                       {editingShortcut === action ? "按下新按键…" : shortcutLabel(shortcuts[action])}

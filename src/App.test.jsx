@@ -188,6 +188,21 @@ const enableAI = (apiKey = "test-key-not-a-secret") => {
 };
 
 describe("FlashVocab 3.0", () => {
+  test("mouse activation keeps the shortcut field focused until a key is pressed", async () => {
+    saveAssets([alpha]);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    const field = screen.getByRole("button", { name: "设置认识快捷键" });
+    field.focus();
+    fireEvent.click(field, { detail: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute("aria-pressed")).toBe("true");
+    expect(field.textContent).toContain("按下新按键");
+    fireEvent.keyDown(field, { key: "a", code: "KeyA" });
+    expect(field.textContent).toBe("A");
+    expect(field.getAttribute("aria-pressed")).toBe("false");
+  });
   test("recognition shortcuts can be changed, reject conflicts, and persist", () => {
     saveAssets([alpha, beta]);
     const app = render(<App />);
