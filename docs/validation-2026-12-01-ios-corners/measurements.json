@@ -1,0 +1,35 @@
+{
+  "capturedWith": "npm run preview (production build) + isolated Chrome 158 headless, 2026-12-01",
+  "cssSupportsSquircle": true,
+  "computedCornerShape": {
+    "primarySecondaryChoiceAndHeaderButtons": "superellipse(2)",
+    "sourceTabs": "superellipse(2)",
+    "dropCard": "superellipse(2)",
+    "settingChoices": "superellipse(2)",
+    "themeOptions": "superellipse(2)"
+  },
+  "unchangedControls": {
+    "speakerAndCloseButtons": {
+      "cornerShape": "superellipse(1)",
+      "borderRadius": "50%"
+    },
+    "switch": {
+      "cornerShape": "superellipse(1)",
+      "borderRadius": "999px"
+    }
+  },
+  "layouts": {
+    "import1280x800": { "clientWidth": 1280, "scrollWidth": 1280 },
+    "study1280x800": { "clientWidth": 1280, "scrollWidth": 1280 },
+    "practice1280x800": { "clientWidth": 1280, "scrollWidth": 1280 },
+    "settings1280x800": { "clientWidth": 1280, "scrollWidth": 1280 },
+    "study390x844": { "clientWidth": 390, "scrollWidth": 390 },
+    "importFile390x844": { "clientWidth": 390, "scrollWidth": 390 },
+    "study1280x800Dark": { "clientWidth": 1280, "scrollWidth": 1280, "theme": "dark" }
+  },
+  "readmeScreenshots": {
+    "viewport": "1280x800",
+    "deviceScaleFactor": 2,
+    "output": "2560x1600"
+  }
+}

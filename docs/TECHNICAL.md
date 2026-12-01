@@ -293,3 +293,7 @@ npm run check       以上四步串联，交付门槛
 ### 认词页布局
 
 认词页由 StudyReadingArea 管理正文滚动。ResizeObserver 观察窗口和正文尺寸，结合滚动位置决定是否显示底部 64px 渐隐。切换词条或进入下一次加练时回到顶部。StudyActions 位于进度条上方，两按钮平分宽度，单按钮占满整行。
+
+### 按钮圆角
+
+已有圆角的矩形按钮和按钮式选项在 `index.css` 统一设置 `corner-shape: squircle`，用连续曲率呈现 iOS 风格圆角；保留原有 `border-radius` 作为不支持该属性浏览器的回退。圆形图标按钮、胶囊开关、输入框和普通信息卡片不使用该规则。

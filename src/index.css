@@ -95,6 +95,19 @@ body { margin: 0; min-width: 0; min-height: 100vh; color: var(--ink); background
 button, input, textarea { font: inherit; }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
+.header-button,
+.header-icon-button,
+.primary-action,
+.secondary-action,
+.tertiary-action,
+.danger-action,
+.choice-action,
+.source-tabs button,
+.drop-card,
+.theme-options span,
+.setting-choice {
+  corner-shape: squircle;
+}
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
