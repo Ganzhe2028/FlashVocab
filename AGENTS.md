@@ -10,7 +10,7 @@ Read this guide at the start of each task, then open the sections relevant to th
 
 For queue and Undo edge cases, consult the [reducer tests](src/learningAlgorithm.test.js). The [UI tests](src/App.test.jsx) exercise these flows through the keyboard, settings and deck panel. Prior changes and browser verification summaries are indexed in [Updates.md](Updates.md).
 
-After each task, commit the changes. No need to ask if you are approved to commit. Do not push automatically.
+After each task done, use the skill "neat-freak". Then commit the changes. No need to ask if you are approved to commit. Do not push automatically.
 
 ## Interface development
 
