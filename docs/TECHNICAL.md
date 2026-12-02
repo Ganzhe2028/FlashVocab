@@ -36,6 +36,7 @@ src/
   cardIdentity.js         按原词表顺序计算稳定卡片 ID
   mastery.js              掌握度、优先级、毕业判定
   waveModel.js            词表波次（分组）元数据
+  shortcuts.js            自定义认词键位的规范化、校验和显示
   questionBuilder.js      四种练习题的构建与选项洗牌
   aiPreparation.js        可选 DeepSeek 进阶补全（六词一批）
   memorySketch.js         记忆图数据结构校验（保留能力，认词页不渲染）
@@ -115,13 +116,14 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | `flashvocab-3-assets-v1` | `{ version, sourceDeck, removedCardIds, waves }` | schema `2` |
 | `flashvocab-mastery-v1` | `{ version, mastery }`，其中每词为 `{ streak, mistakes, fuzzy, lastSeen }` | schema `1` |
 | `flashvocab-theme-v1` | `system` / `light` / `dark` | — |
+| `flashvocab-shortcuts-v1` | `{ known, unknown }`，见[认词快捷键](#认词快捷键) | — |
 | `vocab2-learning-v1` | 旧版词表与移出记录，只读、不删 | legacy |
 
 - schema `1` 读入时迁移成无日期的 W1 波次，ID 与移出记录不变。
 - 当前词表键缺失时才读 legacy 键。保存一律写当前键。
 - 词表顶层结构错误或词条中有非对象项时拒绝整份。无效或重复的移出 ID 会被过滤。掌握度无法读取时使用空记录并提示，单词记录内的无效计数归零。无效的外观值回退到跟随系统。
 - 默认选中「认词+拼错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。
-- 刷新会重置队列、当前卡、答案展开、拼写输入、会话内学习设置、Undo 和 API key。词表、掌握度和外观选择从各自的存储键恢复。
+- 刷新会重置队列、当前卡、答案展开、拼写输入、会话内学习设置、Undo 和 API key。词表、掌握度、外观选择和自定义认词键位从各自的存储键恢复。
 
 ## 5. 学习算法
 
@@ -161,7 +163,9 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 认词快捷键
 
-默认用 `KeyboardEvent.code` 匹配 `KeyQ` / `KeyE` 的物理键位。用户录入键位后，两项都按 `KeyboardEvent.key` 产生的字符或键名匹配，自定义配置存入 localStorage 的 `flashvocab-shortcuts-v1`。配置无效或选择「恢复默认」时回到物理键位，学习进度照常保留。录入时按 Tab 或 Shift+Tab 原生移动焦点并结束录入，按 Esc 取消。
+默认用 `KeyboardEvent.code` 匹配 `KeyQ` / `KeyE` 的物理键位。录入自定义键位后，两项都按 `KeyboardEvent.key` 产生的字符或键名匹配。`App.jsx` 读写自定义设置，`shortcuts.js` 统一录入、匹配和读取时的键值规则。「恢复默认」移除自定义设置，配置无效时也使用默认键位。
+
+在 `ManagePanel.jsx` 中，点击按键会聚焦到录入按钮。`Tab` 和 `Shift+Tab` 原生移动焦点并结束录入，`Esc` 取消。两项键位必须不同。认词按钮和操作速查用同一套键位标记。
 
 认词默认使用 `Q` / `E`，可在设置中修改，答案页沿用相同按键：
 
@@ -293,7 +297,8 @@ npm run check       以上四步串联，交付门槛
 
 | 想做的事 | 先看这里 |
 | --- | --- |
-| 改认词 / 拼写的流程或快捷键 | `learningAlgorithm.js` 的 reducer + `hooks/useAppKeyboard.js`，再改 `App.test.jsx` |
+| 改认词 / 拼写流程 | `learningAlgorithm.js` 的 reducer，再核对 `App.test.jsx` |
+| 改认词键位 | [认词快捷键](#认词快捷键)、`shortcuts.js`、`hooks/useAppKeyboard.js`，再核对 `App.test.jsx` |
 | 改休整、毕业、排序规则 | `learningAlgorithm.js` 的 `recordReview` / `buildRoundCardIds`、`mastery.js` |
 | 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。本地旧词表兼容和 Markdown 导出见 `utils/deckData.js`。 |
 | 改 AI 补全的提示词或解析 | `utils/importFill.js`，校验规则是硬约束，放松前先想清楚会不会写入坏数据 |

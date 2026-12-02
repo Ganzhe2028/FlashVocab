@@ -2,10 +2,12 @@
 
 每条记录描述当时的产品行为和验收结果。现行规则见[技术文档](docs/TECHNICAL.md)，使用方法见 [README](README.md)。
 
-## 2026-12-02 — 修复自定义认词快捷键
+## 2026-12-02 — 上线自定义认词快捷键
 
-- 录入时可用 Tab 或 Shift+Tab 移开焦点，Esc 取消。单个字符 `ß` 与另一项键位可同时保存。首次使用或恢复默认时，Q / E 继续按物理键位触发。
-- Node 22 下 `npm run check` 通过（89 项 Node 测试、85 项 UI 测试、ESLint 和生产构建）。生产构建在 Chrome 158.0.8127.89 通过录入、取消、刷新、答案页改判、恢复默认、小练习键位复测。390px、280px 及 200% 缩放搭配减少动态效果时，设置面板均无横向溢出。
+- 在「设置 → 认词快捷键」分别修改「认识」和「不认识」的按键，答案页按钮和操作速查同步显示新键位。键位保存在当前浏览器。首次使用或恢复默认时，`Q` / `E` 沿用物理键位。
+- 鼠标点击后会保持焦点等待输入。录入时可用 `Tab` 或 `Shift+Tab` 移开焦点，用 `Esc` 取消。两项键位不能重复，`ß` 等单个字符刷新后仍可用。
+- Node 22 下 `npm run check` 通过，含 89 项 Node 测试、85 项 UI 测试、ESLint 和生产构建。Chrome 158.0.8127.89 复测了录入、取消、刷新、答案页改判、恢复默认和小练习按键。390px、280px 及 200% 缩放搭配减少动态效果时，设置面板均无横向溢出。
+- 通过接续 PR 合并，保留原作者提交。合并后 CI 通过，并核对了线上构建。 [接续 PR #10](https://github.com/Ganzhe2028/FlashVocab/pull/10) · [原 PR #9](https://github.com/Ganzhe2028/FlashVocab/pull/9) · [主分支 CI](https://github.com/Ganzhe2028/FlashVocab/actions/runs/46801756207)
 
 ## 2026-12-01 — 合并 README 使用文案
 
@@ -24,18 +26,6 @@
 - 10 月迭代：[10 月重设计与实施记录](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-redesign-2026-10-19.md)、[重设计目标交接](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/goal-2026-10-19.md)、[10 月实测流程](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-next-user-flow-2026-10-20.md)、[界面评审与落实](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/uiux-review-2026-10-20.md)。
 - 首次上手与文案：[导入优先改版](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/flashvocab-import-first-2026-10-27.md)、[定稿前文案盘点](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/user-facing-copy.md)。
 - 将 20 批历史验证目录移出当前版本，共 230 个文件，其中 179 张 PNG、4 段视频。后续浏览器原始证据保存在本机，验收结论记在对应更新条目。
-
-## 2026-12-01 — 修复快捷键录入焦点
-
-- 修复鼠标点击快捷键后立即退出录入的问题；按键框会保持焦点，等待输入。
-
-
-## 2026-12-01 — 自定义认词快捷键
-
-- 设置中可为认识和不认识录入不同的按键；按键保存在本机，也可恢复默认 Q / E。
-- 合并上游后 `npm run check` 通过（89 项 Node 测试、82 项 UI 测试、ESLint 和生产构建）；生产版 Chrome 测试鼠标录入、保存、认词及 390px 宽度。
-
-
 
 ## 2026-12-01 — 按钮采用 Figma 60% 圆角平滑度
 

@@ -5,7 +5,7 @@ Read this guide at the start of each task, then open the sections relevant to th
 ## Where to make a change
 
 - For code ownership, start with the [source map](docs/TECHNICAL.md#2-目录结构) and [common changes](docs/TECHNICAL.md#13-常见改动的落点). Add new top-level source or tooling directories to the map. App coordinates shared browser effects and dispatches learning actions to the reducer.
-- For recognition, spelling, mastery or shortcuts, read the [learning algorithm](docs/TECHNICAL.md#5-学习算法). For quizzes, use the [question builders](docs/TECHNICAL.md#9-题目生成). Check storage changes against the [card IDs and migration rules](docs/TECHNICAL.md#4-数据模型与存储) so existing decks, removals and mastery still line up.
+- For recognition, spelling or mastery, read the [learning algorithm](docs/TECHNICAL.md#5-学习算法). For recognition keys, see the [shortcut rules](docs/TECHNICAL.md#认词快捷键). For quizzes, use the [question builders](docs/TECHNICAL.md#9-题目生成). Check storage changes against the [card IDs and migration rules](docs/TECHNICAL.md#4-数据模型与存储) so existing decks, removals and mastery still line up.
 - For the import screens and first card, read the [first-use flow](docs/TECHNICAL.md#首次上手) and [import pipeline](docs/TECHNICAL.md#6-导入管线). Use the [manual AI reply rules](docs/TECHNICAL.md#7-导入时的-ai-补全) for material pasted during import and [DeepSeek preparation](docs/TECHNICAL.md#8-可选的-deepseek-进阶补全) for updates to an existing deck.
 
 For queue and Undo edge cases, consult the [reducer tests](src/learningAlgorithm.test.js). The [UI tests](src/App.test.jsx) exercise these flows through the keyboard, settings and deck panel. Prior changes and browser verification summaries are indexed in [Updates.md](Updates.md).
