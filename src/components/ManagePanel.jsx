@@ -94,7 +94,7 @@ export default function ManagePanel({
   if (!open) return null;
 
   const captureShortcut = (event, action) => {
-    if (editingShortcut !== action) return;
+    if (editingShortcut !== action || event.key === "Tab") return;
     event.preventDefault();
     event.stopPropagation();
     if (event.key === "Escape") { setEditingShortcut(null); setShortcutMessage("已取消修改。"); return; }
@@ -107,7 +107,7 @@ export default function ManagePanel({
     }
     onSetShortcuts({ ...shortcuts, [action]: key });
     setEditingShortcut(null);
-    setShortcutMessage(`已设置为 ${key}。`);
+    setShortcutMessage(`已设置为 ${shortcutLabel(key)}。`);
   };
 
   const confirm = () => {
@@ -301,14 +301,18 @@ export default function ManagePanel({
                     <button type="button" className="shortcut-key" aria-label={`设置${label}快捷键`} aria-pressed={editingShortcut === action}
                       onClick={(event) => { event.currentTarget.focus(); setEditingShortcut(action); setShortcutMessage("请按下新按键。"); }}
                       onKeyDown={(event) => captureShortcut(event, action)}
-                      onBlur={() => setEditingShortcut(null)}>
+                      onBlur={() => {
+                        if (editingShortcut !== action) return;
+                        setEditingShortcut(null);
+                        setShortcutMessage("");
+                      }}>
                       {editingShortcut === action ? "按下新按键…" : shortcutLabel(shortcuts[action])}
                     </button>
                   </div>
                 ))}
               </div>
               <p className="shortcut-message" role="status">{shortcutMessage}</p>
-              <button type="button" className="text-button" onClick={() => { onSetShortcuts({ known: "Q", unknown: "E" }); setEditingShortcut(null); setShortcutMessage("已恢复默认快捷键。"); }}>恢复默认</button>
+              <button type="button" className="text-button" onClick={() => { onSetShortcuts(null); setEditingShortcut(null); setShortcutMessage("已恢复默认快捷键。"); }}>恢复默认</button>
             </section>
 
             <section className="panel-section" aria-labelledby="voice-settings-title">
@@ -356,7 +360,7 @@ export default function ManagePanel({
               <div className="switch-row quick-known-setting">
                 <span className="switch-copy">
                   <label htmlFor="quick-known-toggle"><strong>认识直接下一词</strong></label>
-                  <InfoTip label="认识直接下一词说明">选认识或按 {shortcuts.known} 后直接下一词，不展开答案。</InfoTip>
+                  <InfoTip label="认识直接下一词说明">选认识或按 {shortcutLabel(shortcuts.known)} 后直接下一词，不展开答案。</InfoTip>
                 </span>
                 <input
                   id="quick-known-toggle"
@@ -382,8 +386,8 @@ export default function ManagePanel({
             <section className="panel-section" aria-labelledby="shortcuts-title">
               <h3 id="shortcuts-title">快捷键</h3>
               <dl className="shortcut-list">
-                <div><dt>认词</dt><dd>{shortcuts.known} 认识 · {shortcuts.unknown} 不认识 · ← 回看 · Delete / Backspace 移出</dd></div>
-                <div><dt>答案页</dt><dd>{quickKnownEnabled ? `已开启「认识直接下一词」，按 ${shortcuts.known} 直接下一词；答案页按 ${shortcuts.known} 继续` : `${shortcuts.known} 下一个 · ${shortcuts.unknown} 记错了（原选认识时）`}</dd></div>
+                <div><dt>认词</dt><dd>{shortcutLabel(shortcuts.known)} 认识 · {shortcutLabel(shortcuts.unknown)} 不认识 · ← 回看 · Delete / Backspace 移出</dd></div>
+                <div><dt>答案页</dt><dd>{quickKnownEnabled ? `已开启「认识直接下一词」，按 ${shortcutLabel(shortcuts.known)} 直接下一词；答案页按 ${shortcutLabel(shortcuts.known)} 继续` : `${shortcutLabel(shortcuts.known)} 下一个 · ${shortcutLabel(shortcuts.unknown)} 记错了（原选认识时）`}</dd></div>
                 <div><dt>拼写</dt><dd>Enter 提交（空输入看答案）· Esc 暂停</dd></div>
                 <div><dt>释义 / 情景</dt><dd>1–4 选词 · 5 不知道 · N 下一题</dd></div>
                 <div><dt>其他小练习</dt><dd>1–9 选择 · N 下一题</dd></div>

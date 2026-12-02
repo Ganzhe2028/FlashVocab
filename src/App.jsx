@@ -33,6 +33,7 @@ import {
   normalizeDeck,
 } from "./utils/deckData.js";
 
+const DEFAULT_SHORTCUTS = { known: "Q", unknown: "E" };
 const POINTER_FOCUS_SELECTOR =
   'button:not(.info-tip-button):not(.shortcut-key), a[href], input[type="checkbox"], input[type="radio"], [role="button"]';
 
@@ -68,16 +69,20 @@ export default function App() {
           : null,
       }),
   );
-  const [shortcuts, setShortcuts] = useState(() => {
+  const [customShortcuts, setCustomShortcuts] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("flashvocab-shortcuts-v1"));
       if (saved && isShortcut(saved.known) && isShortcut(saved.unknown) && saved.known !== saved.unknown) return saved;
     } catch { /* Use defaults when storage is unavailable or invalid. */ }
-    return { known: "Q", unknown: "E" };
+    return null;
   });
+  const shortcuts = customShortcuts ?? DEFAULT_SHORTCUTS;
   const updateShortcuts = (value) => {
-    setShortcuts(value);
-    try { localStorage.setItem("flashvocab-shortcuts-v1", JSON.stringify(value)); } catch { /* Keep the setting for this session. */ }
+    setCustomShortcuts(value);
+    try {
+      if (value === null) localStorage.removeItem("flashvocab-shortcuts-v1");
+      else localStorage.setItem("flashvocab-shortcuts-v1", JSON.stringify(value));
+    } catch { /* Keep the setting for this session. */ }
   };
   const [panelOpen, setPanelOpen] = useState(false);
   const [panelSection, setPanelSection] = useState("deck");
@@ -337,7 +342,7 @@ export default function App() {
   }, []);
 
   useAppKeyboard({
-    shortcuts,
+    customShortcuts,
     mode: state.mode,
     revealed: state.revealed,
     panelOpen,

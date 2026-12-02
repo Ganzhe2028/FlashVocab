@@ -6,7 +6,7 @@ const INTERACTIVE_SELECTOR =
   'button, input, textarea, select, [contenteditable="true"], [role="button"]';
 
 export function useAppKeyboard({
-  shortcuts,
+  customShortcuts,
   mode,
   revealed,
   panelOpen,
@@ -90,19 +90,22 @@ export function useAppKeyboard({
       }
 
       if (mode !== "study") return;
-      if (!revealed && shortcutFromKey(event.key) === shortcuts.known) {
+      const key = customShortcuts ? shortcutFromKey(event.key) : event.code;
+      const knownKey = customShortcuts?.known ?? "KeyQ";
+      const unknownKey = customShortcuts?.unknown ?? "KeyE";
+      if (!revealed && key === knownKey) {
         event.preventDefault();
         onLearningKey();
         onChooseStudy(true);
-      } else if (!revealed && shortcutFromKey(event.key) === shortcuts.unknown) {
+      } else if (!revealed && key === unknownKey) {
         event.preventDefault();
         onLearningKey();
         onChooseStudy(false);
-      } else if (revealed && shortcutFromKey(event.key) === shortcuts.known) {
+      } else if (revealed && key === knownKey) {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy();
-      } else if (revealed && shortcutFromKey(event.key) === shortcuts.unknown) {
+      } else if (revealed && key === unknownKey) {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy(false);
@@ -121,7 +124,7 @@ export function useAppKeyboard({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [
     mode,
-    shortcuts,
+    customShortcuts,
     onAdvanceStudy,
     onChooseStudy,
     onClosePanel,
