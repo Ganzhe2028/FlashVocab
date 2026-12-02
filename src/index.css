@@ -1053,3 +1053,10 @@ textarea {
     mask: var(--corner-border-mask, none) center / 100% 100% no-repeat;
   }
 }
+
+.shortcut-settings { display: grid; gap: 8px; }
+.shortcut-setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shortcut-key { min-width: 72px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--control-border); border-radius: 8px; background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.shortcut-key[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
+.shortcut-key:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.shortcut-message { min-height: 1.4em; margin: 8px 0; color: var(--muted); font-size: .82rem; }

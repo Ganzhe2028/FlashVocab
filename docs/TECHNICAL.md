@@ -161,11 +161,13 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 认词快捷键
 
-认词整张卡只用 `Q` / `E` 两个键，答案页不换手：
+默认用 `KeyboardEvent.code` 匹配 `KeyQ` / `KeyE` 的物理键位。用户录入键位后，两项都按 `KeyboardEvent.key` 产生的字符或键名匹配，自定义配置存入 localStorage 的 `flashvocab-shortcuts-v1`。配置无效或选择「恢复默认」时回到物理键位，学习进度照常保留。录入时按 Tab 或 Shift+Tab 原生移动焦点并结束录入，按 Esc 取消。
+
+认词默认使用 `Q` / `E`，可在设置中修改，答案页沿用相同按键：
 
 - 未展开：`Q` 认识、`E` 不认识，两者都展开答案。
 - 已展开：`Q` 按当前判断继续下一词（`onAdvanceStudy()`）；`E` 以「不认识」继续（`onAdvanceStudy(false)`），即把认识改判成不认识并前进。由「不认识」展开的答案再按 `E` 仍以同一个「不认识」前进，`lastScoredRound` 与 `firstScore` 拦截保证只计一次、只排一次加练。
-- `N` / `M` 在认词页已移除（`N` 仍用于题组的「下一题」）；`←` 回看、`Delete` / `Backspace` 移出、`Esc` 暂停拼写不变。
+- 小练习的 `N` 和数字键独立于认词键位。认词时用 `←` 回看、`Delete` / `Backspace` 移出；拼写时用 `Esc` 暂停。
 - 开启「认识直接下一词」后 `Q` 直接推进，不出现答案页；`E` 仍是两步。
 
 `useAppKeyboard.js` 只判断 `revealed`，是否可推进由 `advanceStudy()` 和 reducer 自己校验；按键仍先走 `onLearningKey()` 再 dispatch，发音与脏标记隐藏保持同步。
@@ -259,7 +261,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**89 项 Node 测试、80 项 UI 测试、ESLint、生产构建全绿**（2026-12-01 代码清理后复核，见 [Updates](../Updates.md)）。
+当前基线：**89 项 Node 测试、85 项 UI 测试、ESLint、生产构建全绿**（2026-12-02 认词快捷键复核，见 [Updates](../Updates.md)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
@@ -280,7 +282,7 @@ npm run check       以上四步串联，交付门槛
 静态 SEO 面由三部分组成：首页 `index.html` 的 head、`public/` 下的抓取文件、以及独立的 `/guide/` 说明页。
 
 - **首页 head**：`title` 用「闪词 FlashVocab｜把单词表放进来，三分钟开始背」，`description` 说清场景和「数据仅保存在本机」；`canonical` 固定 `https://bdc.isaacbao.cn/`；`robots` 为 `index, follow` 并放开大图预览；OG/Twitter 共用 `/og.png`。JSON-LD 用 `@graph` 声明 `WebSite`、`Organization`、`WebApplication`，`@id` 分别是 `https://bdc.isaacbao.cn/#website`、`#publisher`、`#app`，改结构时保持这些锚点稳定，别让实体引用断掉。
-- **抓取文件**：`robots.txt` 允许全部抓取并声明 sitemap；`sitemap.xml` 只列首页与 `/guide/`。改动首页或说明页内容后同步 bump `lastmod`（当前 2026-12-01），不要加不存在或有重定向的 URL。
+- **抓取文件**：`robots.txt` 允许全部抓取并声明 sitemap；`sitemap.xml` 只列首页与 `/guide/`。改动首页或说明页内容后同步更新对应的 `lastmod`，不要加不存在或有重定向的 URL。
 - **`/guide/` 说明页**：纯静态 HTML，不依赖 JS；有独立的 title/description/canonical/OG、`WebPage` + `BreadcrumbList` + `FAQPage` JSON-LD，正文覆盖适用场景、导入、词表格式、键位、复习、小练习、数据存放和 FAQ。页面文案必须与当前行为一致；功能变化时先改说明页，再 bump sitemap。站内链接指回首页；线上 `/guide/` 与 `/guide` 都直接返回说明页（Vercel 静态托管），canonical 固定为带斜杠的 `https://bdc.isaacbao.cn/guide/`。
 - **图标与分享图**：`favicon.svg` 与 192/512 PNG 是闪电标记，`og.png` 是 1200×630 的社交卡；品牌或 slogan 变化时重新生成，并同步 OG 的 `og:image:width/height`。
 - **搜索引擎收录**：代码只负责可抓取与结构化数据；Google Search Console 的域名验证、提交 sitemap、请求编入需要站点所有者操作。验证 token 的 `google-site-verification` meta 标签尚未加入仓库，验证后按需补到 `index.html`。

@@ -1,3 +1,4 @@
+import { shortcutFromKey } from "../shortcuts.js";
 import { useEffect } from "react";
 import { allowsUnknownAnswer, UNKNOWN_ANSWER } from "../questionBuilder.js";
 
@@ -5,6 +6,7 @@ const INTERACTIVE_SELECTOR =
   'button, input, textarea, select, [contenteditable="true"], [role="button"]';
 
 export function useAppKeyboard({
+  customShortcuts,
   mode,
   revealed,
   panelOpen,
@@ -88,19 +90,22 @@ export function useAppKeyboard({
       }
 
       if (mode !== "study") return;
-      if (!revealed && event.code === "KeyQ") {
+      const key = customShortcuts ? shortcutFromKey(event.key) : event.code;
+      const knownKey = customShortcuts?.known ?? "KeyQ";
+      const unknownKey = customShortcuts?.unknown ?? "KeyE";
+      if (!revealed && key === knownKey) {
         event.preventDefault();
         onLearningKey();
         onChooseStudy(true);
-      } else if (!revealed && event.code === "KeyE") {
+      } else if (!revealed && key === unknownKey) {
         event.preventDefault();
         onLearningKey();
         onChooseStudy(false);
-      } else if (revealed && event.code === "KeyQ") {
+      } else if (revealed && key === knownKey) {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy();
-      } else if (revealed && event.code === "KeyE") {
+      } else if (revealed && key === unknownKey) {
         event.preventDefault();
         onLearningKey();
         onAdvanceStudy(false);
@@ -119,6 +124,7 @@ export function useAppKeyboard({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [
     mode,
+    customShortcuts,
     onAdvanceStudy,
     onChooseStudy,
     onClosePanel,

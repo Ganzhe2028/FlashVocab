@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import App from "./App.jsx";
 import { createCardIds } from "./cardIdentity.js";
@@ -188,6 +189,102 @@ const enableAI = (apiKey = "test-key-not-a-secret") => {
 };
 
 describe("FlashVocab 3.0", () => {
+  test("mouse activation keeps the shortcut field focused until a key is pressed", async () => {
+    saveAssets([alpha]);
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    const field = screen.getByRole("button", { name: "设置认识快捷键" });
+    field.focus();
+    fireEvent.click(field, { detail: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute("aria-pressed")).toBe("true");
+    expect(field.textContent).toContain("按下新按键");
+    fireEvent.keyDown(field, { key: "a", code: "KeyA" });
+    expect(field.textContent).toBe("A");
+    expect(field.getAttribute("aria-pressed")).toBe("false");
+  });
+  test("Tab and Shift+Tab leave shortcut recording and clear its prompt", async () => {
+    saveAssets([alpha]);
+    render(<App />);
+    openSettings();
+    const known = screen.getByRole("button", { name: "设置认识快捷键" });
+    const unknown = screen.getByRole("button", { name: "设置不认识快捷键" });
+
+    await userEvent.click(known);
+    await userEvent.tab();
+    expect(document.activeElement).toBe(unknown);
+    expect(known.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByText("请按下新按键。")).toBeNull();
+
+    await userEvent.click(unknown);
+    await userEvent.tab({ shift: true });
+    expect(document.activeElement).toBe(known);
+    expect(unknown.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.queryByText("请按下新按键。")).toBeNull();
+  });
+
+  test("default recognition shortcuts follow physical Q and E positions", () => {
+    saveAssets([alpha, beta]);
+    render(<App />);
+
+    press("q", "KeyA");
+    expect(screen.queryByRole("button", { name: "下一个 Q" })).toBeNull();
+    press("a", "KeyQ");
+    expect(screen.getByRole("button", { name: "记错了 E" })).toBeTruthy();
+    press(".", "KeyE");
+    expect(screen.getByRole("button", { name: "认识 Q" })).toBeTruthy();
+  });
+
+  test("a single character with a multi-character uppercase form survives reload", () => {
+    saveAssets([alpha, beta]);
+    const app = render(<App />);
+    openSettings();
+    const known = screen.getByRole("button", { name: "设置认识快捷键" });
+    const unknown = screen.getByRole("button", { name: "设置不认识快捷键" });
+    fireEvent.click(known);
+    fireEvent.keyDown(known, { key: "ß", code: "Minus" });
+    fireEvent.click(unknown);
+    fireEvent.keyDown(unknown, { key: "d", code: "KeyD" });
+
+    app.unmount();
+    render(<App />);
+    expect(screen.getByRole("button", { name: "认识 ß" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "不认识 D" })).toBeTruthy();
+    press("ß", "Minus");
+    expect(screen.getByRole("button", { name: "下一个 ß" })).toBeTruthy();
+  });
+
+  test("recognition shortcuts can be changed, reject conflicts, and persist", () => {
+    saveAssets([alpha, beta]);
+    const app = render(<App />);
+    openSettings();
+    const known = screen.getByRole("button", { name: "设置认识快捷键" });
+    fireEvent.click(known);
+    fireEvent.keyDown(known, { key: "e", code: "KeyE" });
+    expect(screen.getByText("这个按键已被使用，请选择其他按键。")).toBeTruthy();
+    fireEvent.keyDown(known, { key: "a", code: "KeyA" });
+    const unknown = screen.getByRole("button", { name: "设置不认识快捷键" });
+    fireEvent.click(unknown);
+    fireEvent.keyDown(unknown, { key: "d", code: "KeyD" });
+    closePanel();
+    expect(screen.getByRole("button", { name: "认识 A" })).toBeTruthy();
+    press("q", "KeyQ");
+    expect(screen.queryByRole("button", { name: /下一个/ })).toBeNull();
+    press("a", "KeyQ");
+    expect(screen.getByRole("button", { name: "下一个 A" })).toBeTruthy();
+    app.unmount();
+    const reloaded = render(<App />);
+    expect(screen.getByRole("button", { name: "不认识 D" })).toBeTruthy();
+    openSettings();
+    fireEvent.click(screen.getByRole("button", { name: "恢复默认" }));
+    closePanel();
+    expect(screen.getByRole("button", { name: "认识 Q" })).toBeTruthy();
+    reloaded.unmount();
+    render(<App />);
+    press("a", "KeyQ");
+    expect(screen.getByRole("button", { name: "下一个 Q" })).toBeTruthy();
+  });
   test.each(["", "[AL-fuh]"])(
     "missing part of speech leaves no placeholder and retains supplied pronunciation (%s)",
     (respell) => {
