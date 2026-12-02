@@ -1,28 +1,7 @@
+import { createCardIds } from "./cardIdentity.js";
 import { allowsUnknownAnswer, buildQuestion, UNKNOWN_ANSWER } from "./questionBuilder.js";
 import { compareMastery, getMastery, isGraduated, masteryPriority, recordMastery, summarizeMastery } from "./mastery.js";
-import { createWave, getEntryWaveId, LEGACY_WAVE_ID, normalizeWaves } from "./waveModel.js";
-
-const hashText = (value) => {
-  let hash = 2166136261;
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
-  }
-  return (hash >>> 0).toString(36);
-};
-
-export const createCardIds = (entries) => {
-  const occurrences = new Map();
-  return entries.map((entry) => {
-    const signature = [entry?.term, entry?.pos, entry?.meaning, entry?.meaningZh]
-      .concat(entry?.waveId && entry.waveId !== LEGACY_WAVE_ID ? [entry.waveId] : [])
-      .map((value) => (typeof value === "string" ? value.trim() : ""))
-      .join("\u001f");
-    const occurrence = (occurrences.get(signature) ?? 0) + 1;
-    occurrences.set(signature, occurrence);
-    return `card-${hashText(signature)}-${occurrence}`;
-  });
-};
+import { createWave, getEntryWaveId, normalizeWaves } from "./waveModel.js";
 
 export const createModeProgress = () => ({
   streak: 0,
@@ -198,6 +177,15 @@ export const advanceStudyExposure = (state, result = state.studyResult, now = Da
   };
 };
 
+const getActiveWaveIds = (waves) =>
+  new Set(waves.filter((wave) => wave.status === "active").map((wave) => wave.id));
+
+const filterActiveCardIds = (sourceDeck, removedCardIds, activeWaveIds) => {
+  const removed = new Set(removedCardIds);
+  return createCardIds(sourceDeck).filter((cardId, index) =>
+    !removed.has(cardId) && activeWaveIds.has(getEntryWaveId(sourceDeck[index])));
+};
+
 const createLearningSession = ({
   sourceDeck,
   removedCardIds = [],
@@ -207,13 +195,11 @@ const createLearningSession = ({
   random = Math.random,
   modeWhenEmpty = "empty",
 }) => {
-  const cardIds = createCardIds(sourceDeck);
   const waves = normalizeWaves(sourceDeck, rawWaves);
-  const activeWaves = new Set(waves.filter((wave) => wave.status === "active").map((wave) => wave.id));
-  const activeIds = cardIds.filter((id, index) => !removedCardIds.includes(id) && activeWaves.has(getEntryWaveId(sourceDeck[index])));
+  const activeWaveIds = getActiveWaveIds(waves);
+  const activeIds = filterActiveCardIds(sourceDeck, removedCardIds, activeWaveIds);
   const queue = buildRoundCardIds({
     cardIds: activeIds,
-    removedCardIds,
     mastery,
     mode: "study",
     round: 1,
@@ -226,7 +212,7 @@ const createLearningSession = ({
     learningState: {},
     waves,
     completedRounds: { study: 0, spell: 0 },
-    mode: queue.length ? "study" : activeIds.length ? "mastered" : sourceDeck.length && !activeWaves.size ? "prepare" : modeWhenEmpty,
+    mode: queue.length ? "study" : activeIds.length ? "mastered" : sourceDeck.length && !activeWaveIds.size ? "prepare" : modeWhenEmpty,
     studyQueueIds: queue,
     studyIndex: 0,
     studySteps: 0,
@@ -259,7 +245,7 @@ export const createInitialState = ({ assets = null, mastery = {}, random = Math.
       modeWhenEmpty: "prepare",
     });
   }
-  return startWaveSession({
+  return createLearningSession({
     sourceDeck: assets.sourceDeck,
     removedCardIds: assets.removedCardIds ?? [],
     mastery,
@@ -268,19 +254,38 @@ export const createInitialState = ({ assets = null, mastery = {}, random = Math.
   });
 };
 
-const startWaveSession = (options) => createLearningSession(options);
-
 export const getActiveCardIds = (state) => {
-  const removed = new Set(state.removedCardIds);
-  const activeWaves = new Set(normalizeWaves(state.sourceDeck, state.waves).filter((wave) => wave.status === "active").map((wave) => wave.id));
-  return createCardIds(state.sourceDeck).filter((cardId, index) =>
-    !removed.has(cardId) && activeWaves.has(getEntryWaveId(state.sourceDeck[index])));
+  const activeWaveIds = getActiveWaveIds(normalizeWaves(state.sourceDeck, state.waves));
+  return filterActiveCardIds(state.sourceDeck, state.removedCardIds, activeWaveIds);
 };
 
 const getActiveDeck = (state) => {
   const active = new Set(getActiveCardIds(state));
   const cardIds = createCardIds(state.sourceDeck);
   return state.sourceDeck.filter((entry, index) => active.has(cardIds[index]));
+};
+
+const enterScheduledRound = (state, completedRounds, mode, queue, notice) => {
+  const study = mode === "study";
+  return {
+    ...state,
+    completedRounds,
+    mode,
+    studyQueueIds: study ? queue : state.studyQueueIds,
+    studyIndex: study ? 0 : state.studyIndex,
+    studySteps: study ? 0 : state.studySteps,
+    studyPractices: [],
+    studyPracticeId: null,
+    studyRoundResults: study ? {} : state.studyRoundResults,
+    revealed: false,
+    studyResult: null,
+    spellQueueIds: study ? state.spellQueueIds : queue,
+    spellIndex: study ? state.spellIndex : 0,
+    spellInput: "",
+    spellResult: null,
+    pausedSpell: false,
+    notice,
+  };
 };
 
 const moveToNextPlayableRound = (state, completedMode, random) => {
@@ -354,25 +359,8 @@ const moveToNextPlayableRound = (state, completedMode, random) => {
       random,
     });
     if (queue.length) {
-      return {
-        ...state,
-        completedRounds,
-        mode: targetMode,
-        studyQueueIds: targetMode === "study" ? queue : state.studyQueueIds,
-        studyIndex: targetMode === "study" ? 0 : state.studyIndex,
-        studySteps: targetMode === "study" ? 0 : state.studySteps,
-        studyPractices: [],
-        studyPracticeId: null,
-        studyRoundResults: targetMode === "study" ? {} : state.studyRoundResults,
-        revealed: false,
-        studyResult: null,
-        spellQueueIds: targetMode === "spell" ? queue : state.spellQueueIds,
-        spellIndex: targetMode === "spell" ? 0 : state.spellIndex,
-        spellInput: "",
-        spellResult: null,
-        pausedSpell: false,
-        notice: attempts > 0 ? "已跳过熟词，继续练习。" : null,
-      };
+      return enterScheduledRound(state, completedRounds, targetMode, queue,
+        attempts > 0 ? "已跳过熟词，继续练习。" : null);
     }
     completedRounds[targetMode] = round;
     targetMode = targetMode === "study" && spellingEnabled ? "spell" : "study";
@@ -386,25 +374,7 @@ const moveToNextPlayableRound = (state, completedMode, random) => {
     avoidFirstCardId: lastCardId,
     random,
   });
-  return {
-    ...state,
-    completedRounds,
-    mode: targetMode,
-    studyQueueIds: targetMode === "study" ? recoveryQueue : state.studyQueueIds,
-    studyIndex: targetMode === "study" ? 0 : state.studyIndex,
-    studySteps: targetMode === "study" ? 0 : state.studySteps,
-    studyPractices: [],
-    studyPracticeId: null,
-    studyRoundResults: targetMode === "study" ? {} : state.studyRoundResults,
-    revealed: false,
-    studyResult: null,
-    spellQueueIds: targetMode === "spell" ? recoveryQueue : state.spellQueueIds,
-    spellIndex: targetMode === "spell" ? 0 : state.spellIndex,
-    spellInput: "",
-    spellResult: null,
-    pausedSpell: false,
-    notice: "继续练习。",
-  };
+  return enterScheduledRound(state, completedRounds, targetMode, recoveryQueue, "继续练习。");
 };
 
 const replaceWithDeck = (state, sourceDeck, random, label) => {
@@ -417,14 +387,15 @@ const replaceWithDeck = (state, sourceDeck, random, label) => {
 };
 
 const summarizeCycle = (state, next, completedMode) => {
+  const activeCardIds = getActiveCardIds(state);
   const summarize = (mode, round) => {
-    const results = getActiveCardIds(state)
+    const results = activeCardIds
       .map((id) => getModeProgress(state.learningState, id, mode))
       .filter((progress) => progress.lastScoredRound === round);
     const correct = results.filter((progress) => progress.streak > 0).length;
     return { total: results.length, correct, unknown: results.length - correct };
   };
-  const recognitionResults = getActiveCardIds(state).filter((cardId) =>
+  const recognitionResults = activeCardIds.filter((cardId) =>
     Object.hasOwn(state.studyRoundResults ?? {}, cardId)).map((cardId) => state.studyRoundResults[cardId]);
   const study = recognitionResults.length ? {
     total: recognitionResults.length,
@@ -439,7 +410,7 @@ const summarizeCycle = (state, next, completedMode) => {
     roundSummary: {
       study,
       spell: completedMode === "spell" ? summarize("spell", state.completedRounds.spell + 1) : { total: 0, correct: 0, unknown: 0 },
-      mastery: summarizeMastery(state.mastery, getActiveCardIds(state)),
+      mastery: summarizeMastery(state.mastery, activeCardIds),
     },
   };
 };
@@ -648,7 +619,7 @@ export const learningReducer = (state, action) => {
       const sourceDeck = [...state.sourceDeck, ...action.sourceDeck.map((entry) => ({ ...entry, waveId: wave.id }))];
       const waves = [...state.waves.map((previous) => ({ ...previous, status: "cold" })), wave];
       return {
-        ...startWaveSession({ sourceDeck, waves, removedCardIds: state.removedCardIds, mastery: state.mastery, spellingMode: state.spellingMode, random }, action.now ?? Date.now()),
+        ...createLearningSession({ sourceDeck, waves, removedCardIds: state.removedCardIds, mastery: state.mastery, spellingMode: state.spellingMode, random }),
         undo: { label: "撤销新增", snapshot: snapshotForUndo(state) },
         notice: state.waves.length
           ? `已加入 ${action.sourceDeck.length} 个词，原词表已收起。`

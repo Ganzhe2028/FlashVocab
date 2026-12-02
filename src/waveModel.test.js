@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createCardIds } from "./cardIdentity.js";
 import { createWave, LEGACY_WAVE_ID, normalizeWaves } from "./waveModel.js";
-import { createCardIds, createInitialState, getActiveCardIds, learningReducer } from "./learningAlgorithm.js";
+import { createInitialState, getActiveCardIds, learningReducer } from "./learningAlgorithm.js";
 
 const oldWord = { term: "alpha", meaning: "first", custom: { retained: true } };
 const newWords = [{ term: "alpha", meaning: "first" }, { term: "beta", meaning: "second" }];

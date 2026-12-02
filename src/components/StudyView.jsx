@@ -136,7 +136,7 @@ export function StudyActions({ shortcuts, revealed, studyResult, onChoose, onAdv
       ) : null}
     </div>
   ) : (
-    <div className="study-actions study-choice-actions" aria-label="认词选择">
+    <div className="study-actions" aria-label="认词选择">
       <button type="button" className="choice-action" onClick={() => onChoose(true)}>
         <span>认识</span><kbd>{shortcutLabel(shortcuts.known)}</kbd>
       </button>

@@ -1,4 +1,4 @@
-import { createCardIds } from "../learningAlgorithm.js";
+import { createCardIds } from "../cardIdentity.js";
 import { normalizeWaves } from "../waveModel.js";
 
 export const DECK_STORAGE_KEY = "flashvocab-3-assets-v1";

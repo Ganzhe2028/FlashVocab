@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  normalizeDeck,
-} from "../utils/deckImport.js";
+import { normalizeDeck } from "../utils/deckData.js";
 import {
   buildFillPrompt,
   buildRevisionPrompt,
@@ -13,8 +11,6 @@ import {
 
 import { parseJsonDeck } from "../utils/jsonDeck.js";
 import InfoTip from "./InfoTip.jsx";
-
-const EMPTY_ENTRIES = [];
 
 const STEPS = [
   ["input", "导入"],
@@ -76,7 +72,7 @@ export default function ImportView({
   const [stage, setStage] = useState("input");
   const [sourceMode, setSourceMode] = useState("paste");
   const [sourceText, setSourceText] = useState("");
-  const [draft, setDraft] = useState(null);
+  const [entries, setEntries] = useState([]);
   const [error, setError] = useState("");
   const [errorDetail, setErrorDetail] = useState("");
   const [conversionOpen, setConversionOpen] = useState(true);
@@ -99,32 +95,22 @@ export default function ImportView({
   const pasteRef = useRef(null);
   const fileRef = useRef(null);
 
-  const entries = draft?.entries ?? EMPTY_ENTRIES;
   const missingMaterial = useMemo(() => entries.filter(needsFillMaterial), [entries]);
   const withZh = entries.filter((entry) => entry.meaningZh).length;
-  const skipped = draft?.skipped?.filter((line) => line.reason !== "heading") ?? [];
-  const activeStep = stage === "preview" ? 1 : 0;
+  const activeStep = stage === "input" ? 0 : 1;
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
-  }, [stage]);
+  }, [activeStep]);
 
   useEffect(() => {
     if (sourceMode === "paste") pasteRef.current?.focus({ preventScroll: true });
   }, [sourceMode]);
 
-  const acceptText = (text, label = "") => {
+  const acceptText = (text, fileName = "") => {
     setSourceText(text);
     try {
-      const parsed = { entries: parseJsonDeck(text), format: "json", skipped: [] };
-      const normalized = normalizeDeck(parsed.entries);
-      if (!normalized.length) throw new Error("未识别到有效单词，请检查内容。");
-      setDraft({
-        ...parsed,
-        entries: normalized,
-        worksheetLike: false,
-        sourceName: label,
-      });
+      setEntries(normalizeDeck(parseJsonDeck(text)));
       setError("");
       setErrorDetail("");
       setFailedFile("");
@@ -139,7 +125,7 @@ export default function ImportView({
     } catch (parseError) {
       setError(learnerError(parseError));
       setErrorDetail(parseError?.message || "无法识别这份词表。");
-      if (label && label !== "粘贴内容") setFailedFile(label);
+      if (fileName) setFailedFile(fileName);
     }
   };
 
@@ -177,14 +163,14 @@ export default function ImportView({
   };
 
   const openFailedFileAssist = () => {
-    setDraft({ entries: [], skipped: [], worksheetLike: true, sourceName: failedFile || "待整理文件" });
+    setEntries([]);
     setError("");
     setErrorDetail("");
     setAssistReply("");
     setAssistError("");
     setAssistErrorDetail("");
     setAssistCopyNotice("");
-    setStage("preview");
+    setStage("recovery");
   };
 
   const startImport = async () => {
@@ -218,7 +204,7 @@ export default function ImportView({
     }
   };
 
-  const applyWorksheetReply = () => {
+  const applyRecoveryReply = () => {
     setAssistError("");
     setAssistErrorDetail("");
     if (!assistReply.trim()) {
@@ -226,17 +212,12 @@ export default function ImportView({
       return;
     }
     try {
-      const normalized = normalizeDeck(parseMaterialReply(assistReply));
-      if (!normalized.length) throw new Error("未识别到词表，请让 AI 按格式重新输出。");
-      setDraft({
-        entries: normalized,
-        skipped: [],
-        worksheetLike: false,
-        sourceName: draft?.sourceName ?? "",
-      });
+      const normalized = parseMaterialReply(assistReply);
+      setEntries(normalized);
       setAssistReply("");
       setAssistCopyNotice("");
       setFillNotice(`已整理 ${normalized.length} 个词，请核对。`);
+      setStage("preview");
     } catch (replacementError) {
       setAssistError(learnerError(replacementError));
       setAssistErrorDetail(replacementError?.message || "无法识别这份回复。");
@@ -253,7 +234,7 @@ export default function ImportView({
     try {
       const result = mergeFilledEntries(entries, fillReply);
       if (!result.filled) throw new Error("回复未匹配到当前单词，请确认 AI 保留了原词。");
-      setDraft((previous) => ({ ...previous, entries: result.entries }));
+      setEntries(result.entries);
       setFillReply("");
       setCopyNotice("");
       if (result.remaining) {
@@ -284,17 +265,13 @@ export default function ImportView({
         ))}
       </ol>
 
-      {stage === "preview" ? (
-        draft?.worksheetLike ? (
+      {stage !== "input" ? (
+        stage === "recovery" ? (
           <div className="import-step-body">
             <button type="button" className="text-button import-back" onClick={backToInput}>← 换一份</button>
             <h1 id="import-title" ref={headingRef} tabIndex="-1">先用 AI 整理词表</h1>
-            <p className="import-summary">
-              {entries.length
-                ? "单词和释义分开放，闪词猜不出谁配谁，需要 AI 先整理好。"
-                : "把原词表和提示词一起发给 AI，再把回复粘贴回来。"}
-            </p>
-            {draft.sourceName ? <p className="assist-source">{draft.sourceName}</p> : null}
+            <p className="import-summary">把原词表和提示词一起发给 AI，再把回复粘贴回来。</p>
+            <p className="assist-source">{failedFile}</p>
 
             <div className="assist-panel">
               <div className="fill-step fill-step-action">
@@ -320,7 +297,7 @@ export default function ImportView({
               />
               {assistError ? <p className="inline-error" role="alert">{assistError}</p> : null}
               {assistErrorDetail ? <RevisionAssist reply={assistReply} issue={assistErrorDetail} /> : null}
-              <button type="button" className="primary-action" onClick={applyWorksheetReply}>生成词表</button>
+              <button type="button" className="primary-action" onClick={applyRecoveryReply}>生成词表</button>
             </div>
           </div>
         ) : (
@@ -390,20 +367,6 @@ export default function ImportView({
             <button type="button" className="text-button preview-more" onClick={() => setShowAll((value) => !value)}>
               {showAll ? "收起" : `展开全部（${entries.length}）`}
             </button>
-          ) : null}
-
-          {skipped.length ? (
-            <details className="skipped-details">
-              <summary>{skipped.length} 行没识别</summary>
-              <ul>
-                {skipped.slice(0, 20).map((line, index) => (
-                  <li key={`${line.line}-${index}`}>
-                    <code>{line.line}</code>
-                    <span>{line.reason === "sentence" ? "像完整句子" : "没有单词"}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
           ) : null}
 
           {error ? <p className="inline-error" role="alert">{error}</p> : null}
@@ -495,7 +458,7 @@ export default function ImportView({
                     setErrorDetail("");
                     return;
                   }
-                  acceptText(sourceText, "粘贴内容");
+                  acceptText(sourceText);
                 }}
               >
                 识别词表

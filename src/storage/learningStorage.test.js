@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createCardIds } from "../learningAlgorithm.js";
+import { createCardIds } from "../cardIdentity.js";
 import { normalizeWaves } from "../waveModel.js";
 import {
   DECK_STORAGE_KEY,

@@ -1,5 +1,5 @@
 import { getCounterpartTerm, maskTarget } from "../questionBuilder.js";
-import { normalizeDeck } from "./deckImport.js";
+import { normalizeDeck } from "./deckData.js";
 import { parseJsonDeck, JSON_TEMPLATE } from "./jsonDeck.js";
 
 const text = (value) => (typeof value === "string" ? value.trim() : "");
@@ -199,17 +199,4 @@ export const mergeFilledEntries = (entries, reply) => {
     return merged;
   });
   return { entries: next, filled, remaining: next.filter(needsFillMaterial).length };
-};
-
-const PAGE_REF_RE = /\(\s*\d{1,3}\s*\)/;
-
-export const detectWorksheetMismatch = (entries = []) => {
-  const usable = entries.filter((entry) => entry?.term);
-  if (usable.length < 2) return false;
-  const pageRefTerms = usable.filter((entry) => PAGE_REF_RE.test(entry.term)).length;
-  const pageRefMeanings = usable.filter((entry) => PAGE_REF_RE.test(String(entry.meaning ?? ""))).length;
-  const longTerms = usable.filter((entry) => (String(entry.term).match(/[A-Za-z]+/g) ?? []).length >= 6).length;
-  return pageRefTerms >= 1 ||
-    pageRefMeanings >= Math.max(2, Math.ceil(usable.length * 0.4)) ||
-    longTerms >= Math.ceil(usable.length * 0.5);
 };

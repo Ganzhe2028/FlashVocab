@@ -12,6 +12,7 @@ import { EmptyView, MasteredView, PauseView, SummaryView } from "./components/St
 import { isGraduated } from "./mastery.js";
 import { getEntryWaveId } from "./waveModel.js";
 import { cloneDeck } from "./data/baseDeck.js";
+import { createCardIds } from "./cardIdentity.js";
 import { observeSmoothButtonCorners } from "./smoothButtonCorners.js";
 import { useAppKeyboard } from "./hooks/useAppKeyboard.js";
 import { usePronunciation } from "./hooks/usePronunciation.js";
@@ -20,7 +21,6 @@ import { useThemePreference } from "./hooks/useThemePreference.js";
 import deepUnderstandingPrompt from "./prompts/deep-understanding.md?raw";
 import {
   buildExportDeck,
-  createCardIds,
   createInitialState,
   getActiveCardIds,
   getCurrentStudyCardId,
@@ -31,7 +31,7 @@ import { readMastery, writeMastery } from "./storage/masteryStorage.js";
 import {
   buildMarkdownExport,
   normalizeDeck,
-} from "./utils/deckImport.js";
+} from "./utils/deckData.js";
 
 const POINTER_FOCUS_SELECTOR =
   'button:not(.info-tip-button):not(.shortcut-key), a[href], input[type="checkbox"], input[type="radio"], [role="button"]';

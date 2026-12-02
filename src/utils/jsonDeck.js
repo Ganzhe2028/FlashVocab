@@ -1,6 +1,6 @@
 import { normalizeMemorySketch } from "../memorySketch.js";
 
-// The import boundary accepts one canonical JSON array; legacy parsing is material-only.
+// The import boundary accepts one canonical JSON array.
 // AI replies usually wrap the array in a single ```json block, so one outer fence is unwrapped first.
 const OUTER_FENCE_RE = /^```[^\n]*\n([\s\S]*?)```$/;
 

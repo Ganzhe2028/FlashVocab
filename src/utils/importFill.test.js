@@ -4,7 +4,6 @@ import {
   buildFillPrompt,
   buildRevisionPrompt,
   buildWorksheetPrompt,
-  detectWorksheetMismatch,
   mergeFilledEntries,
   needsFillMaterial,
   parseMaterialReply,
@@ -113,24 +112,4 @@ test("invalid practice semantics do not become usable quiz material", () => {
   assert.equal(result.entries[0].miniScenario, undefined);
   assert.equal(result.entries[0].contrastScenarios, undefined);
   assert.equal(result.remaining, 1);
-});
-
-test("matching worksheets are detected instead of being previewed as words", () => {
-  assert.equal(detectWorksheetMismatch([
-    { term: "unequivocally", meaning: "highbrow (54)" },
-    { term: "commotion", meaning: "disbelief (57)" },
-  ]), true);
-  assert.equal(detectWorksheetMismatch([
-    { term: "solitary confinement (61)" },
-    { term: "quarantine (61)" },
-  ]), true);
-  assert.equal(detectWorksheetMismatch([
-    { term: "a punishment in which a prisoner is kept alone in a separate cell" },
-    { term: "the state of peace and happiness achieved after giving up desires" },
-  ]), true);
-  assert.equal(detectWorksheetMismatch([
-    { term: "abandon", meaningZh: "放弃" },
-    { term: "benefit", meaningZh: "好处" },
-  ]), false);
-  assert.equal(detectWorksheetMismatch([{ term: "abandon" }, { term: "benefit" }]), false);
 });

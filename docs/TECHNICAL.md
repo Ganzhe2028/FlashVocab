@@ -21,7 +21,7 @@
 ## 1. 技术栈与产物
 
 - **React 18 + Vite 8** 的单页应用，没有 router、没有状态管理库、没有 UI 组件库、没有 CSS 框架。
-- 运行时依赖只有 `react` 和 `react-dom`。Office 文件的解包、XML 解析、CSV/文本解析全部手写在仓库里，没有引入 `jszip` / `xlsx` / `papaparse`。
+- 运行时依赖只有 `react` 和 `react-dom`。
 - 引擎要求：Node `^20.19.0 || >=22.12.0`（Vite 8 的要求）。本机默认 `node` 可能偏旧，用 Homebrew 的 `node@22` 跑构建更稳。
 - 构建产物在 `dist/`，**已纳入版本控制**，发布前需 `npm run build` 后一起提交。
 - 线上：<https://bdc.isaacbao.cn>（静态托管，无后端）。
@@ -31,8 +31,9 @@
 
 ```
 src/
-  App.jsx                 组合 reducer、持有存储/剪贴板/下载/发音等全部副作用
+  App.jsx                 组合视图、分发学习动作、协调应用层副作用
   learningAlgorithm.js    状态机、队列、评分、休整、Undo 槽
+  cardIdentity.js         按原词表顺序计算稳定卡片 ID
   mastery.js              掌握度、优先级、毕业判定
   waveModel.js            词表波次（分组）元数据
   questionBuilder.js      四种练习题的构建与选项洗牌
@@ -40,7 +41,7 @@ src/
   memorySketch.js         记忆图数据结构校验（保留能力，认词页不渲染）
   smoothButtonCorners.js  矩形按钮的圆角遮罩
   components/
-    ImportView.jsx        三步向导、识别预览、AI 补全、worksheet 救援
+    ImportView.jsx        三步向导、识别预览、AI 补全、文件读取失败后的 AI 整理
     StudyView.jsx         认词
     SpellView.jsx         拼写
     QuestionView.jsx      小练习
@@ -58,9 +59,9 @@ src/
     learningStorage.js    词表与移出记录的持久化与校验
     masteryStorage.js     掌握度的持久化与校验
   utils/
-    deckImport.js         文件解包、文本解析、导出
+    deckData.js           词条规范化、旧存储字段兼容、Markdown 导出
     jsonDeck.js           固定 JSON 校验和模板
-    importFill.js         导入时补全的提示词、解析、合并、校验、worksheet 检测
+    importFill.js         导入时补全的提示词、解析、合并、校验
   data/baseDeck.js        内置 24 词示例词表
   prompts/                复制给 AI 的提示词模板（深度理解）
 public/
@@ -70,7 +71,7 @@ public/
   og.png                  1200×630 社交分享图
   guide/index.html        静态使用说明页（自带样式、canonical、FAQ 结构化数据）
   guide/images/           说明页复用的两张界面截图
-docs/                     规格、设计、以及每次改版的验证证据
+docs/                     现行技术文档、README 截图、本地验证目录
 vocab.md                  内置词表的人工可读版本
 Updates.md                面向用户和开发者的版本变更
 AGENTS.md                 开发约定、交付要求与规格索引（每次任务开始先读）
@@ -80,7 +81,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 **单一 reducer + 一个 mode。** 状态机的 `mode` 取值是 `prepare | study | spell | pause | summary | quiz | mastered | empty`，视图完全由它决定，没有路由。
 
-**副作用全部收敛在 `App.jsx`**：localStorage 读写、剪贴板、文件下载、发音、AI 请求、Undo 计时。子组件只发 action。
+**副作用按归属放置。** `App.jsx` 协调词表和进度存储、学习页面的复制与下载、发音、DeepSeek 请求及 Undo 计时。导入页处理文件读取、导入提示词复制和步骤焦点，外观偏好由 `useThemePreference` 读写。
 
 **事件分发里只计算一次 transition。** 学习相关的发音必须和触发它的那次按键同步，所以 `App.jsx` 先在事件处理器里算出下一个 state，念完再提交；不允许在 effect 里补发音（原因见[发音](#10-发音)）。
 
@@ -105,22 +106,22 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 稳定 ID
 
-`createCardIds()` 用 `term + pos + meaning + meaningZh`（非 legacy 波次再加 `waveId`）做 FNV-1a 哈希，同签名的重复词追加序号，得到 `card-<hash36>-<n>`。ID 是掌握度、移出记录、Undo 的锚点，**改这个签名等于让所有历史掌握度错位**，属于破坏性改动。
+[`cardIdentity.js`](../src/cardIdentity.js) 的 `createCardIds()` 用 `term + pos + meaning + meaningZh`（非 legacy 波次再加 `waveId`）做 FNV-1a 哈希，同签名的重复词追加序号，得到 `card-<hash36>-<n>`。ID 是掌握度、移出记录、Undo 的锚点，**改这个签名等于让所有历史掌握度错位**，属于破坏性改动。
 
 ### 存储键
 
 | 键 | 内容 | 版本 |
 | --- | --- | --- |
 | `flashvocab-3-assets-v1` | `{ version, sourceDeck, removedCardIds, waves }` | schema `2` |
-| `flashvocab-mastery-v1` | 每词 `{ streak, mistakes, fuzzy, lastSeen }` | — |
+| `flashvocab-mastery-v1` | `{ version, mastery }`，其中每词为 `{ streak, mistakes, fuzzy, lastSeen }` | schema `1` |
 | `flashvocab-theme-v1` | `system` / `light` / `dark` | — |
 | `vocab2-learning-v1` | 旧版词表与移出记录，只读、不删 | legacy |
 
 - schema `1` 读入时迁移成无日期的 W1 波次，ID 与移出记录不变。
-- 当前键不存在时才回退读 legacy 键；两个键都不写回旧键。
-- 写入前都经过 `normalize*` 校验，损坏的数据整体丢弃并给出提示，不做部分修补。
+- 当前词表键缺失时才读 legacy 键。保存一律写当前键。
+- 词表顶层结构错误或词条中有非对象项时拒绝整份。无效或重复的移出 ID 会被过滤。掌握度无法读取时使用空记录并提示，单词记录内的无效计数归零。无效的外观值回退到跟随系统。
 - 默认选中「认词+拼错词」，每轮只拼刚才判为「不认识」的词。换词表会保留手动选择的模式，刷新页面或重置学习后恢复默认。
-- 刷新页面会重置会话态（队列、当前卡、答案展开、拼写输入、偏好、Undo、API key），但保留上述三个键。
+- 刷新会重置队列、当前卡、答案展开、拼写输入、会话内学习设置、Undo 和 API key。词表、掌握度和外观选择从各自的存储键恢复。
 
 ## 5. 学习算法
 
@@ -156,7 +157,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 ### 空轮保护
 
-一整轮都没有可推进的卡时，`findNextUnscoredCardIndex()` 返回 `-1`，reducer 走「本轮完成」而不是死循环。轮次推进有上界。
+`findNextUnscoredCardIndex()` 找不到未计分的卡时返回 `-1`，认词还会先完成待做的加练。进入下一轮时，reducer 以当前卡片最远的休整到期轮次限制搜索次数，达到上限时按有效卡片重排，跳过休整限制。
 
 ### 认词快捷键
 
@@ -177,11 +178,17 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 可选文本字段必须是字符串，examples 必须是 sentence/focus 对象数组且 focus 在 sentence 中原样出现（允许空 focus）；distractors/usageTags 是字符串数组；contrastScenarios 是 scenario/answer/explanation 对象数组。未知自定义字段保留。校验整份通过才进入预览，一条有错就整份拒绝并指出序号和字段，不静默跳词。预览不保存，明确开始才提交。
 
-`deckImport.js` 保留历史文本/Office 工具和旧存储 normalization，不再供界面直接猜测导入格式。已有资产的兼容读取不变；旧数据中误作单个例句的英文定义仍会修复。非 JSON 材料可通过显式 AI 转换入口生成固定 JSON 后预览，不做 worksheet 猜测。
+`deckData.js` 负责词条规范化和 Markdown 导出。读取已有本地词表时，它兼容旧字段名并修复被误存为单个例句的英文定义。非 JSON 材料可用 AI 整理入口转换为固定 JSON 再核对。Markdown 导出供阅读，词表备份与再导入使用 JSON。
+
+### 首次上手
 
 导入第 1 步默认展开「用 AI 整理词表」，先给两步人话动作，再显示「粘贴 / 文件」选择器；粘贴占位只写「在此粘贴 AI 回复」。复制 `buildWorksheetPrompt()`，把自己的词表文件或文字连同提示词发给 AI，再把返回内容贴回下方。隐私事实收进标题旁的 `InfoTip`。文件 input 始终挂载，点击「文件」在同一用户事件中调用 `fileRef.current.click()` 立即打开系统选择器；drop-card 保留拖放和重新选择，文案不要求学生理解 JSON，但文件限制不变。提示词同时覆盖文件与文字材料，不要求应用上传源文件，也不需要 API key。文件读取失败时仍保留页内粘贴 AI 回复的备用面板。
 
 `ImportView` 的 `learnerError()` 只把原始校验错误映射成带词条位置的人话，不修改 `parseJsonDeck()`。主导入、补全和备用回复失败后，`RevisionAssist` 调 `buildRevisionPrompt(reply, issue)`，把上次回复、原始问题和同一套输出规则复制给 AI；剪贴板失败时可展开手动复制。核对页、认词和拼写统一显示「缺中文释义」「缺英文释义」。
+
+首次打开时顶部只显示品牌。导入向导依次为「导入 → 核对 → 开始」，输入与核对阶段切换时焦点移到新标题。核对页显示词数、含中文释义的词数和前五个词，更多词可展开。补全资料可跳过，点击「开始背这 N 个词」直接进入认词。
+
+导入或加载示例后，第一张未翻开的卡显示一次思考提示，完成第一次判断后收起。从一组词的学习中打开添加流程，可用「返回学习」回到原现场。新增后可撤销，恢复原来的学习现场。
 
 ## 7. 导入时的 AI 补全
 
@@ -195,7 +202,6 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | `buildRevisionPrompt(reply, issue)` | 带回上次回复与原始问题，要求保留原词和正确资料、完整重改，仍使用同一 JSON 模板和规则 |
 | `parseMaterialReply(text)` | 调用 parseJsonDeck，同正式导入使用一套严格 JSON 校验 |
 | `mergeFilledEntries()` | 按词（大小写不敏感）只填缺失字段，不覆盖已有内容 |
-| `detectWorksheetMismatch()` | 历史检测工具；当前导入界面不再猜测 |
 
 三种提示词都要求新写的两条例句沿用词表给出的词义。目标词以外尽量用 A2 左右的日常词，允许一个简单从句。模型写完后要遮住目标词，检查能否从句中的动作、原因或结果推断词义。阅读难度属于生成要求。
 
@@ -255,13 +261,13 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**100 项 Node 测试、81 项 UI 测试、ESLint、生产构建全绿**（本次快捷键改动后复核；此前文案定稿输出见 [检查日志](validation-2026-12-01-copy-final/check.log)，真实浏览器与布局证据见 [验证目录](validation-2026-12-01-copy-final/)）。
+当前基线：待本次检查完成后更新。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
 `.github/workflows/ci.yml`：push 与 PR 触发，ubuntu-latest + Node 22，`npm ci` 后跑 `npm run check`。
 
-行为改动光跑测试不够：涉及布局、发音、导入的改动要在真实浏览器里跑生产构建验证，并把截图和日志放进 `docs/validation-<date>/`。历史证据按日期与主题归档在该目录下；当前题目解析修复的浏览器记录见 [2026-11-06 验证](validation-2026-11-06-quiz-feedback/README.md)。
+涉及布局、发音、导入的改动要在真实浏览器里验证生产构建。把截图和日志放在 Git 忽略的本地目录 `docs/validation-<date>/`，把实测结果与关键数据记入 [Updates](../Updates.md)。历史验证链接在对应日期的更新条目。
 
 ## 12. 构建、部署与维护
 
@@ -281,7 +287,7 @@ npm run check       以上四步串联，交付门槛
 - **图标与分享图**：`favicon.svg` 与 192/512 PNG 是闪电标记，`og.png` 是 1200×630 的社交卡；品牌或 slogan 变化时重新生成，并同步 OG 的 `og:image:width/height`。
 - **搜索引擎收录**：代码只负责可抓取与结构化数据；Google Search Console 的域名验证、提交 sitemap、请求编入需要站点所有者操作。验证 token 的 `google-site-verification` meta 标签尚未加入仓库，验证后按需补到 `index.html`。
 
-本地验证：`npm run build` 后 `python3 -m http.server 4173 --directory dist`，确认 `/`、`/robots.txt`、`/sitemap.xml`、`/guide/`、`/favicon.svg`、`/og.png` 返回 200 且类型正确；再用 Chrome 检查 1280/390 宽度、明暗两种模式没有横向溢出、图片加载正常、控制台无报错。真实 Chrome 证据在 [validation-2026-10-31](validation-2026-10-31/README.md)。
+本地验证：`npm run build` 后 `python3 -m http.server 4173 --directory dist`，确认 `/`、`/robots.txt`、`/sitemap.xml`、`/guide/`、`/favicon.svg`、`/og.png` 返回 200 且类型正确；再用 Chrome 检查 1280/390 宽度、明暗两种模式没有横向溢出、图片加载正常、控制台无报错。真实 Chrome 证据在 [validation-2026-10-31](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-10-31/README.md)。
 
 ## 13. 常见改动的落点
 
@@ -289,12 +295,12 @@ npm run check       以上四步串联，交付门槛
 | --- | --- |
 | 改认词 / 拼写的流程或快捷键 | `learningAlgorithm.js` 的 reducer + `hooks/useAppKeyboard.js`，再改 `App.test.jsx` |
 | 改休整、毕业、排序规则 | `learningAlgorithm.js` 的 `recordReview` / `buildRoundCardIds`、`mastery.js` |
-| 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。旧 Office 与文本解析工具在 `utils/deckImport.js`。 |
+| 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。本地旧词表兼容和 Markdown 导出见 `utils/deckData.js`。 |
 | 改 AI 补全的提示词或解析 | `utils/importFill.js`，校验规则是硬约束，放松前先想清楚会不会写入坏数据 |
 | 改深度理解提示词（Shift＋单击复制） | `src/prompts/deep-understanding.md`；复制时自动追加当前单词。改完 `npm run build` 并提交 `dist/`，推送后托管平台重新构建才会生效 |
 | 加一种题型 | `questionBuilder.js` 加构造器 + `QuestionView` 加渲染 + 结算页入口 |
 | 改文案 / 布局 | 组件 + `index.css`，注意 390px、280px、200% 放大和减少动态效果四种状态 |
-| 改 SEO / 收录相关 | `index.html` 的 head、`public/` 的 `robots.txt`/`sitemap.xml`/`guide/`，按 12.1 本地验证；功能变化时同步说明页与 sitemap `lastmod` |
+| 改 SEO / 收录相关 | `index.html` 的 head、`public/` 的 `robots.txt`/`sitemap.xml`/`guide/`，按 [12.1 搜索收录](#121-搜索收录google-seo) 本地验证。改动说明页时更新 sitemap `lastmod`。 |
 | 换存储结构 | `storage/*` 与[数据模型与存储](#4-数据模型与存储)；必须写迁移，并且不能改卡片 ID 的签名 |
 
 ### 认词页布局
@@ -305,4 +311,4 @@ npm run check       以上四步串联，交付门槛
 
 主按钮、次按钮、危险操作、认词和小练习选项、顶部矩形工具按钮、导入分页、文件拖放区及设置里的按钮式选项，沿用各自的 `border-radius`，并应用 [Figma 的 60% Corner smoothing](https://www.figma.com/blog/desperately-seeking-squircles/)。圆形按钮、胶囊开关、输入框和普通卡片沿用各自原有的样式。
 
-[`smoothButtonCorners.js`](../src/smoothButtonCorners.js) 定义控件选择器并按尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，[`index.css`](../src/index.css) 用它绘制填充和描边，保留原生焦点轮廓。空间不足时缩短平滑部分。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。见[生产构建验证](validation-2026-12-01-button-smoothing/README.md)。
+[`smoothButtonCorners.js`](../src/smoothButtonCorners.js) 定义控件选择器并按尺寸生成贝塞尔曲线接圆弧的 SVG 遮罩，[`index.css`](../src/index.css) 用它绘制填充和描边，保留原生焦点轮廓。空间不足时缩短平滑部分。强制颜色模式或浏览器缺少遮罩、尺寸监听能力时使用原生圆角。见[生产构建验证](https://github.com/Ganzhe2028/FlashVocab/blob/76e50de1469a2b1b80d41d952cb64ee62971fa8e/docs/validation-2026-12-01-button-smoothing/README.md)。
