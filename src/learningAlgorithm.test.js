@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createCardIds } from "./cardIdentity.js";
+import { LEGACY_WAVE_ID } from "./waveModel.js";
 import {
   buildExportDeck,
   buildRoundCardIds,
@@ -315,6 +316,20 @@ test("export keeps source order, unknown fields, resting cards, and every exampl
   assert.equal(exported[0], sourceDeck[0]);
   assert.equal(exported[0].extra, "kept");
   assert.equal(exported[0].examples.length, 4);
+});
+
+test("export selects one wave, excludes removed cards, and recognizes legacy entries", () => {
+  const sourceDeck = [
+    { ...deck[0], waveId: "wave-a" },
+    { ...deck[1], waveId: "wave-b" },
+    { ...deck[1], term: "Removed", waveId: "wave-a" },
+    { term: "Legacy", pos: "n.", meaning: "old", meaningZh: "旧" },
+  ];
+  const ids = createCardIds(sourceDeck);
+  assert.deepEqual(buildExportDeck(sourceDeck, [ids[2]], "wave-a"), [sourceDeck[0]]);
+  assert.deepEqual(buildExportDeck(sourceDeck, [ids[2]], "wave-b"), [sourceDeck[1]]);
+  assert.deepEqual(buildExportDeck(sourceDeck, [ids[2]], LEGACY_WAVE_ID), [sourceDeck[3]]);
+  assert.deepEqual(buildExportDeck(sourceDeck, [ids[2]]), [sourceDeck[0], sourceDeck[1], sourceDeck[3]]);
 });
 
 test("study completes its two practices before spelling and correction cannot overwrite first score", () => {

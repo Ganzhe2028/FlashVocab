@@ -49,13 +49,14 @@ const nasa = {
   syllables: "N-A-S-A",
 };
 
-const saveAssets = (sourceDeck = [alpha], removedCardIds = []) => {
+const saveAssets = (sourceDeck = [alpha], removedCardIds = [], waves = []) => {
   window.localStorage.setItem(
     DECK_STORAGE_KEY,
     JSON.stringify({
       version: DECK_STORAGE_VERSION,
       sourceDeck,
       removedCardIds,
+      waves,
     }),
   );
 };
@@ -767,6 +768,45 @@ describe("FlashVocab 3.0", () => {
     fireEvent.click(document.querySelector(".undo-toast button"));
     expect(screen.queryAllByText("Unit 5")).toHaveLength(0);
     expect(screen.getAllByText("W1").length).toBeGreaterThan(0);
+  });
+  test("a wave exports only its unremoved entries as a named JSON file", async () => {
+    const sourceDeck = [
+      { ...alpha, waveId: "wave-a" },
+      { ...beta, term: "Removed", waveId: "wave-a" },
+      { ...beta, waveId: "wave-b" },
+    ];
+    const ids = createCardIds(sourceDeck);
+    saveAssets(sourceDeck, [ids[1]], [
+      { id: "wave-a", name: "Unit / 5", status: "active", createdAt: 1 },
+      { id: "wave-b", name: "Unit 6", status: "cold", createdAt: 2 },
+    ]);
+    let filename = "";
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function () {
+      filename = this.download;
+    });
+    render(<App />);
+    const panel = openDeck();
+    fireEvent.click(within(panel).getByRole("button", { name: "导出 Unit / 5 JSON" }));
+
+    expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
+    const blob = vi.mocked(URL.createObjectURL).mock.calls[0][0];
+    const content = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+    const exported = JSON.parse(content);
+    expect(exported).toHaveLength(1);
+    expect(exported[0]).toMatchObject(sourceDeck[0]);
+    expect(anchorClick).toHaveBeenCalledTimes(1);
+    expect(filename).toBe("flashvocab-Unit _ 5.json");
+    expect(screen.getByRole("dialog", { name: "词表" })).toBeTruthy();
+    expect(currentWordButton().textContent).toBe("alpha");
+
+    fireEvent.click(screen.getByText("备份与导出"));
+    expect(screen.getByRole("button", { name: "导出全部 JSON（备份）" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "导出 Markdown（阅读）" })).toBeTruthy();
   });
   test("saved mastery orders weak words first and graduated words can be found back with Undo", () => {
     saveAssets([alpha, beta]);

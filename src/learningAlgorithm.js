@@ -112,10 +112,11 @@ export const selectExamples = (examples = []) => {
   });
 };
 
-export const buildExportDeck = (sourceDeck, removedCardIds = []) => {
+export const buildExportDeck = (sourceDeck, removedCardIds = [], waveId = null) => {
   const removed = new Set(removedCardIds);
   const cardIds = createCardIds(sourceDeck);
-  return sourceDeck.filter((_, index) => !removed.has(cardIds[index]));
+  return sourceDeck.filter((entry, index) =>
+    (waveId === null || getEntryWaveId(entry) === waveId) && !removed.has(cardIds[index]));
 };
 
 const snapshotForUndo = (state) => ({

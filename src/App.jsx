@@ -526,6 +526,11 @@ export default function App() {
         onAddDeck={() => { closePanel(); dispatch({ type: "OPEN_PREPARE" }); }}
         onQuiz={(kind) => { dispatch({ type: "START_QUIZ", kind }); closePanel(); }}
         onExportJson={() => downloadText(JSON.stringify(exportDeck, null, 2), "application/json", "flashvocab-deck.json")}
+        onExportWaveJson={(wave) => {
+          const waveDeck = buildExportDeck(state.sourceDeck, state.removedCardIds, wave.id);
+          const safeName = wave.name.replace(/[<>:"/\\|?*]/g, "_").trim() || wave.id;
+          downloadText(JSON.stringify(waveDeck, null, 2), "application/json", `flashvocab-${safeName}.json`);
+        }}
         onExportMarkdown={() => downloadText(buildMarkdownExport(exportDeck), "text/markdown", "flashvocab-deck.md")}
         onSetAutoPronounce={(value) => dispatch({ type: "SET_AUTO_PRONOUNCE", value })}
         onSetSpellingMode={(value) => dispatch({ type: "SET_SPELLING_MODE", value })}

@@ -48,6 +48,7 @@ export default function ManagePanel({
   onAddDeck,
   onQuiz,
   onExportJson,
+  onExportWaveJson,
   onExportMarkdown,
   onSetAutoPronounce,
   onSetSpellingMode,
@@ -210,6 +211,14 @@ export default function ManagePanel({
                         {wave.status === "cold"
                           ? <button type="button" className="text-button" onClick={() => onWaveAction("SELECT_WAVE", wave.id)}>背这组</button>
                           : <button type="button" className="text-button" onClick={() => onWaveAction("COLD_WAVE", wave.id)}>收起</button>}
+                        <button
+                          type="button"
+                          className="text-button"
+                          aria-label={`导出 ${wave.name} JSON`}
+                          onClick={() => onExportWaveJson(wave)}
+                        >
+                          导出 JSON
+                        </button>
                       </div>
                     </li>
                   ))}
@@ -231,7 +240,7 @@ export default function ManagePanel({
               <summary>备份与导出</summary>
               <p>共 {sourceDeck.length} 词（{removedEntries.length} 词已移出，导出时不含）</p>
               <div className="button-grid">
-                <button type="button" className="tertiary-action" onClick={onExportJson} disabled={!sourceDeck.length}>导出 JSON（备份）</button>
+                <button type="button" className="tertiary-action" onClick={onExportJson} disabled={!sourceDeck.length}>导出全部 JSON（备份）</button>
                 <button type="button" className="tertiary-action" onClick={onExportMarkdown} disabled={!sourceDeck.length}>导出 Markdown（阅读）</button>
               </div>
             </details>

@@ -182,7 +182,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 可选文本字段必须是字符串，examples 必须是 sentence/focus 对象数组且 focus 在 sentence 中原样出现（允许空 focus）；distractors/usageTags 是字符串数组；contrastScenarios 是 scenario/answer/explanation 对象数组。未知自定义字段保留。校验整份通过才进入预览，一条有错就整份拒绝并指出序号和字段，不静默跳词。预览不保存，明确开始才提交。
 
-`deckData.js` 负责词条规范化和 Markdown 导出。读取已有本地词表时，它兼容旧字段名并修复被误存为单个例句的英文定义。非 JSON 材料可用 AI 整理入口转换为固定 JSON 再核对。Markdown 导出供阅读，词表备份与再导入使用 JSON。
+`deckData.js` 负责词条规范化和 Markdown 导出。读取已有本地词表时，它兼容旧字段名并修复被误存为单个例句的英文定义。非 JSON 材料可用 AI 整理入口转换为固定 JSON 再核对。Markdown 导出供阅读，词表备份与再导入使用 JSON。「全部词表」每组可单独导出 JSON，`buildExportDeck()` 按 `waveId` 筛选并排除已移出词；「备份与导出」仍提供全量 JSON 和全量 Markdown。单组文件是词条数组，重新导入会新建一组，不恢复原组名或学习进度。
 
 ### 首次上手
 
@@ -265,7 +265,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**89 项 Node 测试、85 项 UI 测试、ESLint、生产构建全绿**（2026-12-02 认词快捷键复核，见 [Updates](../Updates.md)）。
+当前基线：**90 项 Node 测试、86 项 UI 测试、ESLint、生产构建全绿**（2026-12-06 按词表导出复核，见 [Updates](../Updates.md)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
