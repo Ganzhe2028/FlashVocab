@@ -124,10 +124,11 @@ export default function StudyView({
 }
 
 export function StudyActions({ shortcuts, revealed, studyResult, onChoose, onAdvance }) {
+  const advanceShortcut = studyResult === false ? shortcuts.unknown : shortcuts.known;
   return revealed ? (
     <div className="study-actions" aria-label="答案页操作">
       <button type="button" className="primary-action" onClick={() => onAdvance()}>
-        <span>下一个</span><kbd>{shortcutLabel(shortcuts.known)}</kbd>
+        <span>下一个</span><kbd>{shortcutLabel(advanceShortcut)}</kbd>
       </button>
       {studyResult === true ? (
         <button type="button" className="secondary-action coral" onClick={() => onAdvance(false)}>

@@ -274,6 +274,10 @@ describe("FlashVocab 3.0", () => {
     expect(screen.queryByRole("button", { name: /下一个/ })).toBeNull();
     press("a", "KeyQ");
     expect(screen.getByRole("button", { name: "下一个 A" })).toBeTruthy();
+    press("a", "KeyQ");
+    press("d", "KeyD");
+    expect(screen.getByRole("button", { name: "下一个 D" })).toBeTruthy();
+    press("d", "KeyD");
     app.unmount();
     const reloaded = render(<App />);
     expect(screen.getByRole("button", { name: "不认识 D" })).toBeTruthy();
@@ -1553,6 +1557,8 @@ describe("FlashVocab 3.0", () => {
     render(<App />);
     enableAutomaticPronunciation();
     press("e", "KeyE");
+    expect(screen.getByRole("button", { name: "下一个 E" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "下一个 Q" })).toBeNull();
     press("e", "KeyE");
     expect(
       screen.getByRole("progressbar", { name: "再练一遍进度 1 / 2" }),
@@ -1794,7 +1800,7 @@ describe("FlashVocab 3.0", () => {
     fireEvent.click(screen.getByRole("button", { name: "操作速查" }));
     expect(screen.getByRole("dialog", { name: "操作速查" })).toBeTruthy();
     expect(screen.getByText("快捷键")).toBeTruthy();
-    expect(screen.getByText("Q 下一个 · E 记错了（原选认识时）")).toBeTruthy();
+    expect(screen.getByText("Q / E 沿用本次判断到下一词 · 原选认识时 E 改判")).toBeTruthy();
     closePanel();
     openSettings();
     fireEvent.click(screen.getByText("进阶"));

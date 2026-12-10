@@ -396,7 +396,7 @@ export default function ManagePanel({
               <h3 id="shortcuts-title">快捷键</h3>
               <dl className="shortcut-list">
                 <div><dt>认词</dt><dd>{shortcutLabel(shortcuts.known)} 认识 · {shortcutLabel(shortcuts.unknown)} 不认识 · ← 回看 · Delete / Backspace 移出</dd></div>
-                <div><dt>答案页</dt><dd>{quickKnownEnabled ? `已开启「认识直接下一词」，按 ${shortcutLabel(shortcuts.known)} 直接下一词；答案页按 ${shortcutLabel(shortcuts.known)} 继续` : `${shortcutLabel(shortcuts.known)} 下一个 · ${shortcutLabel(shortcuts.unknown)} 记错了（原选认识时）`}</dd></div>
+                <div><dt>答案页</dt><dd>{quickKnownEnabled ? `已开启「认识直接下一词」，按 ${shortcutLabel(shortcuts.known)} 直接下一词；不认识答案页按 ${shortcutLabel(shortcuts.unknown)} 继续` : `${shortcutLabel(shortcuts.known)} / ${shortcutLabel(shortcuts.unknown)} 沿用本次判断到下一词 · 原选认识时 ${shortcutLabel(shortcuts.unknown)} 改判`}</dd></div>
                 <div><dt>拼写</dt><dd>Enter 提交（空输入看答案）· Esc 暂停</dd></div>
                 <div><dt>释义 / 情景</dt><dd>1–4 选词 · 5 不知道 · N 下一题</dd></div>
                 <div><dt>其他小练习</dt><dd>1–9 选择 · N 下一题</dd></div>
