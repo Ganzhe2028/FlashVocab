@@ -812,6 +812,84 @@ describe("FlashVocab 3.0", () => {
     expect(screen.getByRole("button", { name: "导出全部 JSON（备份）" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "导出 Markdown（阅读）" })).toBeTruthy();
   });
+  test("deck sorting uses full numbers and import dates while leaving undated lists at the end", () => {
+    const waves = [
+      { id: "wave-legacy", name: "Zebra", status: "cold" },
+      { id: "wave-a", name: "W2", status: "cold", createdAt: 2 },
+      { id: "wave-b", name: "w10", status: "active", createdAt: 1 },
+    ];
+    saveAssets([alpha, { ...alpha, waveId: "wave-a" }, { ...beta, waveId: "wave-b" }], [], waves);
+    const app = render(<App />);
+    const names = () => [...document.querySelectorAll(".wave-list .wave-name-row strong")].map((name) => name.textContent);
+
+    openDeck();
+    expect(names()).toEqual(["W2", "w10", "Zebra"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "词表排序" }), { target: { value: "oldest" } });
+    expect(names()).toEqual(["w10", "W2", "Zebra"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "词表排序" }), { target: { value: "name" } });
+    expect(names()).toEqual(["W2", "w10", "Zebra"]);
+    expect(JSON.parse(localStorage.getItem(DECK_STORAGE_KEY)).waves.map(({ id }) => id)).toEqual(waves.map(({ id }) => id));
+
+    app.unmount();
+    render(<App />);
+    openDeck();
+    expect(screen.getByRole("combobox", { name: "词表排序" }).value).toBe("name");
+    expect(names()).toEqual(["W2", "w10", "Zebra"]);
+  });
+  test("deleting a cold deck requires confirmation, preserves the current card, and cleans up only its records", () => {
+    const sourceDeck = [alpha, { ...beta, waveId: "wave-b" }];
+    const [alphaId, betaId] = createCardIds(sourceDeck);
+    const progress = { streak: 1, mistakes: 0, fuzzy: 0, lastSeen: 100 };
+    saveAssets(sourceDeck, [alphaId], [
+      { id: "wave-legacy", name: "旧词表", status: "cold" },
+      { id: "wave-b", name: "当前词表", status: "active", createdAt: 2 },
+    ]);
+    localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify({ version: 1, mastery: { [alphaId]: progress, [betaId]: progress } }));
+    render(<App />);
+    press("q", "KeyQ");
+    const revealedCard = currentWordButton();
+    openDeck();
+    const remove = screen.getByRole("button", { name: "删除词表 旧词表" });
+    fireEvent.click(remove);
+    const confirmation = screen.getByRole("region", { name: "删除「旧词表」？" });
+    fireEvent.click(within(confirmation).getByRole("button", { name: "取消" }));
+    expect(screen.queryByRole("button", { name: "确认删除" })).toBeNull();
+    expect(document.activeElement).toBe(remove);
+    fireEvent.click(remove);
+    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+
+    const stored = () => JSON.parse(localStorage.getItem(DECK_STORAGE_KEY));
+    const mastery = () => JSON.parse(localStorage.getItem(MASTERY_STORAGE_KEY)).mastery;
+    expect(stored().sourceDeck.map(({ term }) => term)).toEqual(["Beta"]);
+    expect(stored().removedCardIds).toEqual([]);
+    expect(mastery()).toEqual({ [betaId]: progress });
+    expect(currentWordButton()).toBe(revealedCard);
+    expect(screen.getByRole("button", { name: /下一个/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "撤销删除" }));
+    expect(stored().sourceDeck).toHaveLength(2);
+    expect(stored().removedCardIds).toEqual([alphaId]);
+    expect(mastery()).toEqual({ [alphaId]: progress, [betaId]: progress });
+  });
+  test("after deleting the last deck, Undo stays available on the import page after the toast expires", () => {
+    vi.useFakeTimers();
+    try {
+      saveAssets();
+      render(<App />);
+      openDeck();
+      fireEvent.click(screen.getByRole("button", { name: "删除词表 W1" }));
+      fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+
+      expect(screen.getByRole("heading", { name: "导入你的词表" })).toBeTruthy();
+      expect(JSON.parse(localStorage.getItem(DECK_STORAGE_KEY)).sourceDeck).toEqual([]);
+      act(() => vi.advanceTimersByTime(5000));
+      const toolbar = screen.getByRole("navigation", { name: "顶部工具栏" });
+      fireEvent.click(within(toolbar).getByRole("button", { name: "撤销删除" }));
+      expect(currentWordButton().textContent).toBe("alpha");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   test("saved mastery orders weak words first and graduated words can be found back with Undo", () => {
     saveAssets([alpha, beta]);
     const [alphaId, betaId] = createCardIds([alpha, beta]);

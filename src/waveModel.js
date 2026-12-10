@@ -18,5 +18,12 @@ export const createWave = (waves, name, now = Date.now()) => {
   let suffix = 0;
   let id = `wave-${now.toString(36)}`;
   while (waves.some((wave) => wave.id === id)) id = `wave-${now.toString(36)}-${++suffix}`;
-  return { id, name: String(name ?? "").trim() || `W${waves.length + 1}`, status: "active", createdAt: now };
+  let waveName = String(name ?? "").trim();
+  if (!waveName) {
+    const usedNames = new Set(waves.map((wave) => wave.name.toUpperCase()));
+    let number = waves.length + 1;
+    while (usedNames.has(`W${number}`)) number += 1;
+    waveName = `W${number}`;
+  }
+  return { id, name: waveName, status: "active", createdAt: now };
 };

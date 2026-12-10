@@ -332,6 +332,28 @@ test("export selects one wave, excludes removed cards, and recognizes legacy ent
   assert.deepEqual(buildExportDeck(sourceDeck, [ids[2]]), [sourceDeck[0], sourceDeck[1], sourceDeck[3]]);
 });
 
+test("deleting an active wave during a quiz rebuilds the queue from the other active wave", () => {
+  const sourceDeck = [deck[0], { ...deck[1], waveId: "wave-b" }];
+  const [legacyCard, survivingCard] = createCardIds(sourceDeck);
+  const initial = createInitialState({ assets: { sourceDeck }, random: almostOne });
+  const quiz = learningReducer(initial, { type: "START_QUIZ", kind: "mcq", random: almostOne });
+  assert.equal(quiz.mode, "quiz");
+
+  const action = { type: "DELETE_WAVE", waveId: LEGACY_WAVE_ID, random: almostOne };
+  const deleted = learningReducer(quiz, action);
+  assert.equal(deleted.mode, "study");
+  assert.deepEqual(deleted.studyQueueIds, [survivingCard]);
+  assert.equal(learningReducer(deleted, action), deleted);
+
+  const restored = learningReducer(deleted, { type: "UNDO" });
+  assert.equal(restored.mode, "quiz");
+  assert.deepEqual(restored.quiz.queueIds, [legacyCard, survivingCard]);
+  assert.deepEqual(restored.sourceDeck, sourceDeck);
+
+  const added = learningReducer(deleted, { type: "ADD_WAVE", sourceDeck: [deck[0]], now: 100, random: almostOne });
+  assert.deepEqual(added.waves.map(({ name }) => name), ["W2", "W3"]);
+});
+
 test("study completes its two practices before spelling and correction cannot overwrite first score", () => {
   let state = createSpellingState({ assets: { sourceDeck: [deck[0]], removedCardIds: [] }, random: almostOne });
   state = learningReducer(state, { type: "CHOOSE_STUDY", correct: true });

@@ -655,6 +655,37 @@ export const learningReducer = (state, action) => {
         notice: "已改名。",
       };
     }
+    case "DELETE_WAVE": {
+      const wave = state.waves.find(({ id }) => id === action.waveId);
+      if (!wave) return state;
+
+      const cardIds = createCardIds(state.sourceDeck);
+      const deletedIds = new Set();
+      const sourceDeck = state.sourceDeck.filter((entry, index) => {
+        if (getEntryWaveId(entry) !== wave.id) return true;
+        deletedIds.add(cardIds[index]);
+        return false;
+      });
+      const assets = {
+        sourceDeck,
+        waves: state.waves.filter(({ id }) => id !== wave.id),
+        removedCardIds: state.removedCardIds.filter((id) => !deletedIds.has(id)),
+        mastery: Object.fromEntries(Object.entries(state.mastery).filter(([id]) => !deletedIds.has(id))),
+      };
+      // Quiz questions can include words from inactive lists. Return to the learning view.
+      const learningView = state.mode === "quiz" ? state.quiz.returnState : state;
+      const next = wave.status === "active" || !sourceDeck.length
+        ? createLearningSession({ ...assets, random, modeWhenEmpty: sourceDeck.length ? "empty" : "prepare" })
+        : { ...learningView, ...assets };
+      return {
+        ...next,
+        autoPronounceEnabled: state.autoPronounceEnabled,
+        spellingMode: state.spellingMode,
+        quickKnownEnabled: state.quickKnownEnabled,
+        undo: { label: "撤销删除", snapshot: snapshotForUndo(state) },
+        notice: `已删除「${wave.name}」。`,
+      };
+    }
     case "SELECT_WAVE":
     case "COLD_WAVE":
     case "REVIVE_ALL_WAVES": {

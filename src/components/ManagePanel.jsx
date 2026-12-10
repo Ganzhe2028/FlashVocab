@@ -1,5 +1,5 @@
 import { shortcutFromKey, shortcutLabel } from "../shortcuts.js";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import InfoTip from "./InfoTip.jsx";
 
 const FOCUSABLE_SELECTOR = [
@@ -7,6 +7,7 @@ const FOCUSABLE_SELECTOR = [
   "a[href]",
   "input:not([disabled])",
   "textarea:not([disabled])",
+  "select:not([disabled])",
   "summary",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
@@ -22,6 +23,29 @@ const SPELLING_OPTIONS = [
   ["mistakes", "认词+拼错词"],
   ["all", "认词+拼全部"],
 ];
+
+const WAVE_SORT_KEY = "flashvocab-deck-sort-v1";
+const WAVE_SORT_OPTIONS = [
+  ["newest", "最新导入"],
+  ["oldest", "最早导入"],
+  ["name", "名称（A–Z、1–9）"],
+];
+const waveNameCollator = new Intl.Collator("zh-Hans", { numeric: true, sensitivity: "base" });
+
+const readWaveSort = () => {
+  try {
+    const saved = localStorage.getItem(WAVE_SORT_KEY);
+    if (WAVE_SORT_OPTIONS.some(([value]) => value === saved)) return saved;
+  } catch { /* Use the default when storage is unavailable. */ }
+  return "newest";
+};
+
+const sortWaves = (waves, sort) => [...waves].sort((first, second) => {
+  if (sort === "name") return waveNameCollator.compare(first.name, second.name);
+  if (first.createdAt === null) return second.createdAt === null ? 0 : 1;
+  if (second.createdAt === null) return -1;
+  return sort === "oldest" ? first.createdAt - second.createdAt : second.createdAt - first.createdAt;
+});
 
 export default function ManagePanel({
   open,
@@ -64,6 +88,13 @@ export default function ManagePanel({
   const [confirmAction, setConfirmAction] = useState(null);
   const [renamingId, setRenamingId] = useState(null);
   const [renameValue, setRenameValue] = useState("");
+  const [waveSort, setWaveSort] = useState(readWaveSort);
+  const [deletingId, setDeletingId] = useState(null);
+  const deleteTriggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) setDeletingId(null);
+  }, [open]);
 
   useEffect(() => {
     if (open && initialConfirmAction) setConfirmAction(initialConfirmAction);
@@ -120,6 +151,18 @@ export default function ManagePanel({
 
   const activeWaves = waves.filter((wave) => wave.status === "active");
   const totalActive = activeWaves.reduce((total, wave) => total + wave.count, 0);
+  const changeWaveSort = (event) => {
+    const sort = event.target.value;
+    setWaveSort(sort);
+    try {
+      localStorage.setItem(WAVE_SORT_KEY, sort);
+    } catch { /* Keep the selection for this session. */ }
+  };
+
+  const cancelDelete = () => {
+    deleteTriggerRef.current?.focus();
+    setDeletingId(null);
+  };
 
   return (
     <div className="panel-layer" role="presentation" onMouseDown={(event) => {
@@ -167,9 +210,14 @@ export default function ManagePanel({
 
             {waves.length ? (
               <section className="panel-section" aria-labelledby="waves-title">
-                <h3 id="waves-title">全部词表</h3>
+                <div className="wave-list-heading">
+                  <h3 id="waves-title">全部词表</h3>
+                  <select className="wave-sort" aria-label="词表排序" value={waveSort} onChange={changeWaveSort}>
+                    {WAVE_SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select>
+                </div>
                 <ul className="wave-list">
-                  {waves.map((wave) => (
+                  {sortWaves(waves, waveSort).map((wave) => (
                     <li key={wave.id} className={wave.status === "active" ? "is-active" : ""}>
                       <div className="wave-title-row">
                         {renamingId === wave.id ? (
@@ -219,7 +267,37 @@ export default function ManagePanel({
                         >
                           导出 JSON
                         </button>
+                        <button
+                          type="button"
+                          className="text-button wave-delete-button"
+                          aria-label={`删除词表 ${wave.name}`}
+                          aria-expanded={deletingId === wave.id}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            if (deletingId === wave.id) cancelDelete();
+                            else {
+                              deleteTriggerRef.current = event.currentTarget;
+                              setDeletingId(wave.id);
+                            }
+                          }}
+                        >
+                          删除
+                        </button>
                       </div>
+                      {deletingId === wave.id ? (
+                        <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-delete-title" onKeyDown={(event) => {
+                          if (event.key !== "Escape") return;
+                          event.stopPropagation();
+                          cancelDelete();
+                        }}>
+                          <h3 id="wave-delete-title">删除「{wave.name}」？</h3>
+                          <p>这张词表的单词和学习进度会一并删除，可撤销。</p>
+                          <div className="inline-actions">
+                            <button type="button" className="tertiary-action" autoFocus onClick={(event) => { event.stopPropagation(); cancelDelete(); }}>取消</button>
+                            <button type="button" className="danger-action" onClick={() => onWaveAction("DELETE_WAVE", wave.id)}>确认删除</button>
+                          </div>
+                        </section>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

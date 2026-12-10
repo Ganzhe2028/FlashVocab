@@ -95,7 +95,7 @@ body { margin: 0; min-width: 0; min-height: 100vh; color: var(--ink); background
 button, input, textarea { font: inherit; }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
@@ -781,6 +781,19 @@ textarea {
 .deck-summary strong { color: var(--ink); font-size: 0.94rem; }
 .add-deck-action { width: 100%; margin-top: 12px; }
 .add-deck-action > span:first-child { font-size: 1.12em; }
+.wave-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.wave-list-heading h3 { margin: 0; }
+.wave-sort {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.82rem;
+}
 .wave-list { gap: 10px; }
 .wave-list li {
   gap: 4px;
@@ -793,6 +806,9 @@ textarea {
 .wave-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .wave-list li > span { font-size: 0.8rem; }
 .wave-list .inline-actions { margin-top: 4px; }
+.wave-list .wave-delete-button { color: var(--coral-ink); }
+.wave-delete-confirm { margin: 6px 0 0; padding: 12px; }
+.wave-delete-confirm .inline-actions > button { padding-inline: 10px; }
 
 .panel-details { padding: 18px 0; border-top: 1px solid var(--line); }
 .panel-details > summary {
