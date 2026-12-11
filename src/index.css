@@ -783,6 +783,7 @@ textarea {
 .add-deck-action > span:first-child { font-size: 1.12em; }
 .wave-list-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .wave-list-heading h3 { margin: 0; }
+.wave-list-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .wave-sort {
   max-width: 100%;
   min-height: 36px;
@@ -809,6 +810,28 @@ textarea {
 .wave-list .wave-delete-button { color: var(--coral-ink); }
 .wave-delete-confirm { margin: 6px 0 0; padding: 12px; }
 .wave-delete-confirm .inline-actions > button { padding-inline: 10px; }
+.wave-delete-confirm p { overflow-wrap: anywhere; }
+.wave-list li.wave-choice { padding: 0; }
+.wave-choice label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  align-items: center;
+  padding: 12px 15px;
+  cursor: pointer;
+}
+.wave-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.wave-choice label > span {
+  grid-column: 2;
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+}
+.wave-selection-count { margin: 0 0 8px; color: var(--ink-secondary); }
 
 .panel-details { padding: 18px 0; border-top: 1px solid var(--line); }
 .panel-details > summary {

@@ -90,11 +90,19 @@ export default function ManagePanel({
   const [renameValue, setRenameValue] = useState("");
   const [waveSort, setWaveSort] = useState(readWaveSort);
   const [deletingId, setDeletingId] = useState(null);
+  const [selectingWaves, setSelectingWaves] = useState(false);
+  const [selectedWaveIds, setSelectedWaveIds] = useState(new Set());
+  const [confirmingBatchDelete, setConfirmingBatchDelete] = useState(false);
   const deleteTriggerRef = useRef(null);
 
   useEffect(() => {
-    if (!open) setDeletingId(null);
-  }, [open]);
+    if (!open || section !== "deck") {
+      setDeletingId(null);
+      setSelectingWaves(false);
+      setSelectedWaveIds(new Set());
+      setConfirmingBatchDelete(false);
+    }
+  }, [open, section]);
 
   useEffect(() => {
     if (open && initialConfirmAction) setConfirmAction(initialConfirmAction);
@@ -149,6 +157,24 @@ export default function ManagePanel({
     onConfirmConsumed();
   };
 
+  const sortedWaves = sortWaves(waves, waveSort);
+  const selectedWaves = sortedWaves.filter(({ id }) => selectedWaveIds.has(id));
+  const toggleWaveSelection = (id, checked) => {
+    setSelectedWaveIds((previous) => {
+      const next = new Set(previous);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  };
+  const toggleSelectionMode = () => {
+    setSelectingWaves(!selectingWaves);
+    setSelectedWaveIds(new Set());
+    setConfirmingBatchDelete(false);
+    setDeletingId(null);
+    setRenamingId(null);
+  };
+
   const activeWaves = waves.filter((wave) => wave.status === "active");
   const totalActive = activeWaves.reduce((total, wave) => total + wave.count, 0);
   const changeWaveSort = (event) => {
@@ -162,6 +188,12 @@ export default function ManagePanel({
   const cancelDelete = () => {
     deleteTriggerRef.current?.focus();
     setDeletingId(null);
+    setConfirmingBatchDelete(false);
+  };
+  const cancelDeleteOnEscape = (event) => {
+    if (event.key !== "Escape") return;
+    event.stopPropagation();
+    cancelDelete();
   };
 
   return (
@@ -212,12 +244,32 @@ export default function ManagePanel({
               <section className="panel-section" aria-labelledby="waves-title">
                 <div className="wave-list-heading">
                   <h3 id="waves-title">全部词表</h3>
-                  <select className="wave-sort" aria-label="词表排序" value={waveSort} onChange={changeWaveSort}>
-                    {WAVE_SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                  </select>
+                  <div className="wave-list-controls">
+                    <select className="wave-sort" aria-label="词表排序" value={waveSort} onChange={changeWaveSort}>
+                      {WAVE_SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                    <button type="button" className="text-button" onClick={toggleSelectionMode}>
+                      {selectingWaves ? "退出多选" : "多选"}
+                    </button>
+                  </div>
                 </div>
                 <ul className="wave-list">
-                  {sortWaves(waves, waveSort).map((wave) => (
+                  {sortedWaves.map((wave, index) => selectingWaves ? (
+                    <li key={wave.id} className="wave-choice">
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={selectedWaveIds.has(wave.id)}
+                          disabled={confirmingBatchDelete}
+                          aria-labelledby={`wave-name-${index}`}
+                          aria-describedby={`wave-count-${index}`}
+                          onChange={(event) => toggleWaveSelection(wave.id, event.target.checked)}
+                        />
+                        <strong id={`wave-name-${index}`}>{wave.name}</strong>
+                        <span id={`wave-count-${index}`}>{wave.count} 词{wave.status === "active" ? " · 在背" : ""}</span>
+                      </label>
+                    </li>
+                  ) : (
                     <li key={wave.id} className={wave.status === "active" ? "is-active" : ""}>
                       <div className="wave-title-row">
                         {renamingId === wave.id ? (
@@ -257,8 +309,8 @@ export default function ManagePanel({
                       <span>{wave.count} 词</span>
                       <div className="inline-actions">
                         {wave.status === "cold"
-                          ? <button type="button" className="text-button" onClick={() => onWaveAction("SELECT_WAVE", wave.id)}>背这组</button>
-                          : <button type="button" className="text-button" onClick={() => onWaveAction("COLD_WAVE", wave.id)}>收起</button>}
+                          ? <button type="button" className="text-button" onClick={() => onWaveAction({ type: "SELECT_WAVE", waveId: wave.id })}>背这组</button>
+                          : <button type="button" className="text-button" onClick={() => onWaveAction({ type: "COLD_WAVE", waveId: wave.id })}>收起</button>}
                         <button
                           type="button"
                           className="text-button"
@@ -285,23 +337,68 @@ export default function ManagePanel({
                         </button>
                       </div>
                       {deletingId === wave.id ? (
-                        <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-delete-title" onKeyDown={(event) => {
-                          if (event.key !== "Escape") return;
-                          event.stopPropagation();
-                          cancelDelete();
-                        }}>
+                        <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-delete-title" onKeyDown={cancelDeleteOnEscape}>
                           <h3 id="wave-delete-title">删除「{wave.name}」？</h3>
                           <p>这张词表的单词和学习进度会一并删除，可撤销。</p>
                           <div className="inline-actions">
                             <button type="button" className="tertiary-action" autoFocus onClick={(event) => { event.stopPropagation(); cancelDelete(); }}>取消</button>
-                            <button type="button" className="danger-action" onClick={() => onWaveAction("DELETE_WAVE", wave.id)}>确认删除</button>
+                            <button type="button" className="danger-action" onClick={() => onWaveAction({ type: "DELETE_WAVE", waveId: wave.id })}>确认删除</button>
                           </div>
                         </section>
                       ) : null}
                     </li>
                   ))}
                 </ul>
-                <button type="button" className="secondary-action" disabled={waves.length < 2} onClick={() => onWaveAction("REVIVE_ALL_WAVES")}>全部复习</button>
+                {selectingWaves ? (
+                  <>
+                    <p className="wave-selection-count" role="status">已选 {selectedWaves.length} 份词表</p>
+                    <div className="inline-actions">
+                      <button
+                        type="button"
+                        className="secondary-action"
+                        disabled={!selectedWaves.length || confirmingBatchDelete}
+                        onClick={() => onWaveAction({ type: "REVIEW_WAVES", waveIds: selectedWaves.map(({ id }) => id) })}
+                      >
+                        复习所选
+                      </button>
+                      <button
+                        type="button"
+                        className="danger-action"
+                        disabled={!selectedWaves.length}
+                        aria-expanded={confirmingBatchDelete}
+                        onClick={(event) => {
+                          if (confirmingBatchDelete) cancelDelete();
+                          else {
+                            deleteTriggerRef.current = event.currentTarget;
+                            setConfirmingBatchDelete(true);
+                          }
+                        }}
+                      >
+                        删除所选
+                      </button>
+                    </div>
+                    {confirmingBatchDelete ? (
+                      <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-batch-delete-title" onKeyDown={cancelDeleteOnEscape}>
+                        <h3 id="wave-batch-delete-title">删除这 {selectedWaves.length} 份词表？</h3>
+                        <p>{selectedWaves.map(({ name }) => name).join("、")}</p>
+                        <p>这些词表的单词和学习进度会一并删除，可撤销。</p>
+                        <div className="inline-actions">
+                          <button type="button" className="tertiary-action" autoFocus onClick={cancelDelete}>取消</button>
+                          <button
+                            type="button"
+                            className="danger-action"
+                            disabled={!selectedWaves.length}
+                            onClick={() => onWaveAction({ type: "DELETE_WAVES", waveIds: selectedWaves.map(({ id }) => id) })}
+                          >
+                            确认删除
+                          </button>
+                        </div>
+                      </section>
+                    ) : null}
+                  </>
+                ) : (
+                  <button type="button" className="secondary-action" disabled={waves.length < 2} onClick={() => onWaveAction({ type: "REVIVE_ALL_WAVES" })}>全部复习</button>
+                )}
               </section>
             ) : null}
 

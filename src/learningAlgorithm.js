@@ -655,26 +655,28 @@ export const learningReducer = (state, action) => {
         notice: "已改名。",
       };
     }
-    case "DELETE_WAVE": {
-      const wave = state.waves.find(({ id }) => id === action.waveId);
-      if (!wave) return state;
+    case "DELETE_WAVE":
+    case "DELETE_WAVES": {
+      const waveIds = new Set(action.type === "DELETE_WAVE" ? [action.waveId] : action.waveIds);
+      const deletedWaves = state.waves.filter(({ id }) => waveIds.has(id));
+      if (!deletedWaves.length) return state;
 
       const cardIds = createCardIds(state.sourceDeck);
       const deletedIds = new Set();
       const sourceDeck = state.sourceDeck.filter((entry, index) => {
-        if (getEntryWaveId(entry) !== wave.id) return true;
+        if (!waveIds.has(getEntryWaveId(entry))) return true;
         deletedIds.add(cardIds[index]);
         return false;
       });
       const assets = {
         sourceDeck,
-        waves: state.waves.filter(({ id }) => id !== wave.id),
+        waves: state.waves.filter(({ id }) => !waveIds.has(id)),
         removedCardIds: state.removedCardIds.filter((id) => !deletedIds.has(id)),
         mastery: Object.fromEntries(Object.entries(state.mastery).filter(([id]) => !deletedIds.has(id))),
       };
       // Quiz questions can include words from inactive lists. Return to the learning view.
       const learningView = state.mode === "quiz" ? state.quiz.returnState : state;
-      const next = wave.status === "active" || !sourceDeck.length
+      const next = deletedWaves.some(({ status }) => status === "active") || !sourceDeck.length
         ? createLearningSession({ ...assets, random, modeWhenEmpty: sourceDeck.length ? "empty" : "prepare" })
         : { ...learningView, ...assets };
       return {
@@ -683,25 +685,37 @@ export const learningReducer = (state, action) => {
         spellingMode: state.spellingMode,
         quickKnownEnabled: state.quickKnownEnabled,
         undo: { label: "撤销删除", snapshot: snapshotForUndo(state) },
-        notice: `已删除「${wave.name}」。`,
+        notice: deletedWaves.length === 1 ? `已删除「${deletedWaves[0].name}」。` : `已删除 ${deletedWaves.length} 份词表。`,
       };
     }
+    case "REVIEW_WAVES":
     case "SELECT_WAVE":
     case "COLD_WAVE":
     case "REVIVE_ALL_WAVES": {
-      if (action.type !== "REVIVE_ALL_WAVES" && !state.waves.some((wave) => wave.id === action.waveId)) return state;
-      const waves = state.waves.map((wave) => ({ ...wave, status: action.type === "REVIVE_ALL_WAVES" ? "active" :
-        action.type === "SELECT_WAVE" ? wave.id === action.waveId ? "active" : "cold" : wave.id === action.waveId ? "cold" : wave.status }));
+      const reviewAll = action.type === "REVIVE_ALL_WAVES";
+      const reviewSelected = action.type === "REVIEW_WAVES";
+      const selectedIds = new Set(reviewSelected ? action.waveIds : [action.waveId]);
+      if (!reviewAll && !state.waves.some(({ id }) => selectedIds.has(id))) return state;
+      const waves = state.waves.map((wave) => {
+        if (reviewAll) return { ...wave, status: "active" };
+        if (action.type === "COLD_WAVE" && !selectedIds.has(wave.id)) return wave;
+        return { ...wave, status: action.type !== "COLD_WAVE" && selectedIds.has(wave.id) ? "active" : "cold" };
+      });
       const mastery = { ...state.mastery };
-      if (action.type === "REVIVE_ALL_WAVES") {
-        for (const cardId of createCardIds(state.sourceDeck)) {
+      if (reviewAll || reviewSelected) {
+        createCardIds(state.sourceDeck).forEach((cardId, index) => {
+          if (reviewSelected && !selectedIds.has(getEntryWaveId(state.sourceDeck[index]))) return;
           if (isGraduated(mastery, cardId)) mastery[cardId] = { ...getMastery(mastery, cardId), streak: 0 };
-        }
+        });
       }
       return {
         ...createLearningSession({ sourceDeck: state.sourceDeck, waves, removedCardIds: state.removedCardIds, mastery, spellingMode: state.spellingMode, random }),
+        ...(reviewSelected ? {
+          autoPronounceEnabled: state.autoPronounceEnabled,
+          quickKnownEnabled: state.quickKnownEnabled,
+        } : {}),
         undo: { label: "撤销切换", snapshot: snapshotForUndo(state) },
-        notice: action.type === "REVIVE_ALL_WAVES" ? "已恢复全部词表，开始总复习。" : "已切换词表。",
+        notice: reviewAll ? "已恢复全部词表，开始总复习。" : "已切换词表。",
       };
     }
     case "USE_SAMPLE":

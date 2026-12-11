@@ -515,7 +515,7 @@ export default function App() {
         removedEntries={removedEntries}
         graduatedCount={getActiveCardIds(state).filter((cardId) => isGraduated(state.mastery, cardId)).length}
         waves={state.waves.map((wave) => ({ ...wave, count: state.sourceDeck.filter((entry) => getEntryWaveId(entry) === wave.id).length }))}
-        onWaveAction={(type, waveId) => { dispatch({ type, waveId }); closePanel(); }}
+        onWaveAction={(action) => { dispatch(action); closePanel(); }}
         onRenameWave={(waveId, name) => dispatch({ type: "RENAME_WAVE", waveId, name })}
         onRestoreGraduated={() => { dispatch({ type: "RESTORE_GRADUATED" }); closePanel(); }}
         autoPronounceEnabled={state.autoPronounceEnabled}

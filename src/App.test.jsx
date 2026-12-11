@@ -836,6 +836,92 @@ describe("FlashVocab 3.0", () => {
     expect(screen.getByRole("combobox", { name: "词表排序" }).value).toBe("name");
     expect(names()).toEqual(["W2", "w10", "Zebra"]);
   });
+  test("reviewing selected decks survives sorting and reload and brings back only their mastered words", () => {
+    const sourceDeck = [alpha, { ...beta, waveId: "wave-b" }, { ...nasa, waveId: "wave-c" },
+      { ...beta, term: "Removed", waveId: "wave-c" }];
+    const [alphaId, betaId, nasaId, removedId] = createCardIds(sourceDeck);
+    const waves = [
+      { id: "wave-legacy", name: "W1", status: "cold" },
+      { id: "wave-b", name: "W2", status: "active", createdAt: 2 },
+      { id: "wave-c", name: "W3", status: "cold", createdAt: 3 },
+    ];
+    saveAssets(sourceDeck, [removedId], waves);
+    const mastered = { streak: 3, mistakes: 1, fuzzy: 0, lastSeen: 100 };
+    const mastery = Object.fromEntries([alphaId, betaId, nasaId].map((id) => [id, mastered]));
+    localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify({ version: 1, mastery }));
+    const stored = (key) => JSON.parse(localStorage.getItem(key));
+    const app = render(<App />);
+
+    openDeck();
+    fireEvent.click(screen.getByRole("button", { name: "多选" }));
+    const review = screen.getByRole("button", { name: "复习所选" });
+    expect(review.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("checkbox", { name: "W1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "W3" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "词表排序" }), { target: { value: "name" } });
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(2);
+    fireEvent.click(review);
+    expect(stored(DECK_STORAGE_KEY).waves.map(({ status }) => status)).toEqual(["active", "cold", "active"]);
+    expect(stored(DECK_STORAGE_KEY).removedCardIds).toEqual([removedId]);
+    expect(stored(MASTERY_STORAGE_KEY).mastery).toEqual({
+      [alphaId]: { ...mastered, streak: 0 }, [betaId]: mastered, [nasaId]: { ...mastered, streak: 0 },
+    });
+    expect(["alpha", "nasa"]).toContain(currentWordButton().textContent.toLowerCase());
+
+    fireEvent.click(screen.getByRole("button", { name: "撤销切换" }));
+    expect(stored(MASTERY_STORAGE_KEY).mastery).toEqual(mastery);
+    openDeck();
+    fireEvent.click(screen.getByRole("button", { name: "多选" }));
+    expect(screen.queryAllByRole("checkbox", { checked: true })).toEqual([]);
+    fireEvent.click(screen.getByRole("checkbox", { name: "W1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "W3" }));
+    fireEvent.click(screen.getByRole("button", { name: "复习所选" }));
+    app.unmount();
+    render(<App />);
+    expect(["alpha", "nasa"]).toContain(currentWordButton().textContent.toLowerCase());
+    expect(openDeck().querySelector(".deck-summary strong").textContent).toBe("W1、W3");
+  });
+  test("batch delete confirms the exact decks and undoes them together", () => {
+    const sourceDeck = [alpha, { ...beta, waveId: "wave-b" }, { ...nasa, waveId: "wave-c" }];
+    const [alphaId, betaId, nasaId] = createCardIds(sourceDeck);
+    const waves = [
+      { id: "wave-legacy", name: "W1", status: "cold" },
+      { id: "wave-b", name: "W2", status: "active", createdAt: 2 },
+      { id: "wave-c", name: "W3", status: "active", createdAt: 3 },
+    ];
+    saveAssets(sourceDeck, [alphaId], waves);
+    const progress = { streak: 1, mistakes: 0, fuzzy: 0, lastSeen: 100 };
+    const mastery = { [alphaId]: progress, [betaId]: progress, [nasaId]: progress };
+    localStorage.setItem(MASTERY_STORAGE_KEY, JSON.stringify({ version: 1, mastery }));
+    const stored = (key) => JSON.parse(localStorage.getItem(key));
+    render(<App />);
+    openDeck();
+    fireEvent.click(screen.getByRole("button", { name: "多选" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "W1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "W2" }));
+    const remove = screen.getByRole("button", { name: "删除所选" });
+    fireEvent.click(remove);
+    const confirmation = screen.getByRole("region", { name: "删除这 2 份词表？" });
+    expect(within(confirmation).getByText("W2、W1")).toBeTruthy();
+    const cancel = within(confirmation).getByRole("button", { name: "取消" });
+    expect(document.activeElement).toBe(cancel);
+    fireEvent.keyDown(cancel, { key: "Escape" });
+    expect(document.activeElement).toBe(remove);
+    expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(2);
+    expect(stored(DECK_STORAGE_KEY).sourceDeck).toHaveLength(3);
+    fireEvent.click(remove);
+    fireEvent.click(screen.getByRole("button", { name: "确认删除" }));
+    expect(stored(DECK_STORAGE_KEY).sourceDeck.map(({ term }) => term)).toEqual(["NASA"]);
+    expect(stored(DECK_STORAGE_KEY).removedCardIds).toEqual([]);
+    expect(stored(MASTERY_STORAGE_KEY).mastery).toEqual({ [nasaId]: progress });
+    expect(currentWordButton().textContent).toBe("NASA");
+
+    fireEvent.click(screen.getByRole("button", { name: "撤销删除" }));
+    expect(stored(DECK_STORAGE_KEY).waves.map(({ id, status }) => ({ id, status })))
+      .toEqual(waves.map(({ id, status }) => ({ id, status })));
+    expect(stored(DECK_STORAGE_KEY).removedCardIds).toEqual([alphaId]);
+    expect(stored(MASTERY_STORAGE_KEY).mastery).toEqual(mastery);
+  });
   test("deleting a cold deck requires confirmation, preserves the current card, and cleans up only its records", () => {
     const sourceDeck = [alpha, { ...beta, waveId: "wave-b" }];
     const [alphaId, betaId] = createCardIds(sourceDeck);
