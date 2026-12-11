@@ -1,3 +1,6 @@
+const compositionInput = (event) =>
+  event.isComposing || /composition/i.test(event.inputType ?? "");
+
 export default function SpellView({
   item,
   value,
@@ -19,15 +22,49 @@ export default function SpellView({
       : "提交";
 
   const handleKeyDown = (event) => {
-    if (event.key === "Escape") {
+    const key = event.key;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (key === "Escape" || event.code === "Escape") {
       event.preventDefault();
       onPause();
       return;
     }
-    if (event.key !== "Enter" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (key === "Enter" || event.code === "Enter" || event.code === "NumpadEnter") {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (finished) onAdvance();
+      else onSubmit();
+      return;
+    }
+    if (finished || !(event.nativeEvent.isComposing || key === "Process" || event.keyCode === 229)) return;
+
     event.preventDefault();
-    if (finished) onAdvance();
-    else onSubmit();
+    const letterKey = /^Key([A-Z])$/.exec(event.code);
+    if (!letterKey) return;
+    const input = event.currentTarget;
+    const letter = event.shiftKey !== event.getModifierState("CapsLock")
+      ? letterKey[1]
+      : letterKey[1].toLowerCase();
+    input.setRangeText(letter, input.selectionStart, input.selectionEnd, "end");
+    onChange(input.value);
+  };
+
+  const cancelComposition = (event) => {
+    const input = event.currentTarget;
+    event.preventDefault();
+    // Dropping focus also cancels marked text in browsers that ignore preventDefault.
+    if (input !== document.activeElement) return;
+    const { selectionStart, selectionEnd } = input;
+    input.blur();
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(selectionStart, selectionEnd);
+  };
+
+  const handleChange = (event) => {
+    const next = event.target.value;
+    if (!compositionInput(event.nativeEvent) && /^[\x20-\x7e\p{Script=Latin}\p{Mark}‘’–—]*$/u.test(next)) {
+      onChange(next);
+    }
   };
 
   return (
@@ -43,8 +80,11 @@ export default function SpellView({
         <input
           ref={inputRef}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={handleChange}
           onKeyDown={handleKeyDown}
+          onCompositionStart={cancelComposition}
+          inputMode="email"
+          lang="en"
           autoComplete="off"
           autoCapitalize="off"
           spellCheck="false"

@@ -1514,6 +1514,35 @@ describe("FlashVocab 3.0", () => {
     expect(screen.getByText(/已拼对/)).toBeTruthy();
   });
 
+  test("spelling reads English letter keys through IME events and rejects composed text", () => {
+    saveAssets();
+    render(<App />);
+    const input = startSingleCardSpelling();
+    fireEvent.change(input, { target: { value: "Alfa" } });
+    input.setSelectionRange(2, 3);
+
+    fireEvent.keyDown(input, { key: "Process", code: "KeyP", keyCode: 229 });
+    expect(input.value).toBe("Alpa");
+    expect(input.selectionStart).toBe(3);
+    fireEvent.compositionStart(input);
+    expect(document.activeElement).toBe(input);
+    expect(input.selectionStart).toBe(3);
+    fireEvent.input(input, {
+      target: { value: "Alpna" },
+      inputType: "insertCompositionText",
+      isComposing: true,
+    });
+    fireEvent.compositionEnd(input, { data: "你" });
+    fireEvent.input(input, { target: { value: "Alp你a" } });
+    expect(input.value).toBe("Alpa");
+    input.setSelectionRange(3, 3);
+
+    fireEvent.keyDown(input, { key: "Process", code: "KeyH", keyCode: 229 });
+    expect(input.value).toBe("Alpha");
+    fireEvent.keyDown(input, { key: "Process", code: "Enter", keyCode: 229 });
+    expect(screen.getByText(/拼对了/)).toBeTruthy();
+  });
+
   test("spelling uses a native input and pause preserves the single queue", () => {
     saveAssets();
     render(<App />);

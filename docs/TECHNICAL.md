@@ -183,6 +183,10 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 
 `useAppKeyboard.js` 只判断 `revealed`，是否可推进由 `advanceStudy()` 和 reducer 自己校验；按键仍先走 `onLearningKey()` 再 dispatch，发音与脏标记隐藏保持同步。
 
+### 拼写输入
+
+`SpellView.jsx` 在拼写框内取消输入法组字，遇到输入法接管的字母键时用 `KeyboardEvent.code` 恢复英文，并在当前光标或选区插入。普通英文输入沿用浏览器的输入框。拼写框接受拉丁字母、ASCII 可见字符、空格和常用弯引号、长短横线，拒绝组字产生的文字和中文输入。移动端用 `inputMode="email"` 提示浏览器提供适合输入拉丁字母的键盘。
+
 ## 6. 导入管线
 
 正式导入统一调用 `src/utils/jsonDeck.js` 的 `parseJsonDeck()`。上传只接受 `.json` 文件并调用 `file.text()`；粘贴和 AI 转换结果走同一校验。JSON 必须是非空数组，每项 term 是非空字符串，meaning / meaningZh 至少一个非空。解析前会先拆掉**一层**最外层代码块：AI 回复常用 ` ```json ` 包住数组，粘贴整段即可；代码块外仍夹带说明文字会被拒绝。同模块的 `JSON_TEMPLATE` 用于 AI 提示词模板，字段名固定，不接受别名或包装对象。
@@ -272,7 +276,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**91 项 Node 测试、91 项 UI 测试、ESLint、生产构建全绿**（2026-12-11 多选词表复核，见 [Updates](../Updates.md)）。
+当前基线：**91 项 Node 测试、92 项 UI 测试、ESLint、生产构建全绿**（2026-12-12 拼写输入复核，见 [Updates](../Updates.md)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
