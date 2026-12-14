@@ -14,6 +14,7 @@ import { getEntryWaveId } from "./waveModel.js";
 import { cloneDeck } from "./data/baseDeck.js";
 import { createCardIds } from "./cardIdentity.js";
 import { observeSmoothButtonCorners } from "./smoothButtonCorners.js";
+import { useLearningLog } from "./hooks/useLearningLog.js";
 import { useAppKeyboard } from "./hooks/useAppKeyboard.js";
 import { usePronunciation } from "./hooks/usePronunciation.js";
 import { useQuietChrome } from "./hooks/useQuietChrome.js";
@@ -111,6 +112,8 @@ export default function App() {
   const { themePreference, setThemePreference } = useThemePreference();
   const { quiet, showChrome, hideForLearning } = useQuietChrome({ heldOpen: panelOpen });
 
+  const logControls = useLearningLog(latestStateRef, panelOpen, !state.waves.length, downloadText);
+  const { log } = logControls;
   const dispatch = useCallback((action) => {
     const previous = latestStateRef.current;
     const next = learningReducer(previous, action);
@@ -135,7 +138,8 @@ export default function App() {
       if (cardId) speak(deck[createCardIds(deck).indexOf(cardId)]?.term);
     }
     commitTransition(next);
-  }, [speak]);
+    log.transition(previous, action, next);
+  }, [log, speak]);
 
   const cardIds = useMemo(() => createCardIds(state.sourceDeck), [state.sourceDeck]);
   const itemById = useMemo(
@@ -229,13 +233,15 @@ export default function App() {
     setPanelOpen(true);
   }, []);
 
-  const copyText = useCallback(async (text, successMessage) => {
+  const copyText = useCallback(async (text, successMessage, onResult) => {
     try {
       await navigator.clipboard.writeText(text);
+      onResult?.(true);
       setCopyFeedback(successMessage);
       setManualCopy("");
       window.setTimeout(() => setCopyFeedback(""), 1800);
     } catch {
+      onResult?.(false);
       setCopyFeedback("复制失败，请在下方手动复制。");
       setManualCopy(text);
     }
@@ -250,9 +256,10 @@ export default function App() {
       copyText(
         event.shiftKey ? deepRequest : currentStudyItem.term,
         event.shiftKey ? "已复制深度讲解提示词。" : "已复制单词。",
+        log.copy(latestStateRef.current, event.shiftKey),
       );
     },
-    [copyText, currentStudyItem?.term],
+    [copyText, currentStudyItem?.term, log],
   );
 
   const chooseStudy = useCallback((correct) => {
@@ -363,7 +370,8 @@ export default function App() {
   });
 
   const studying = state.mode === "study" && Boolean(currentStudyItem);
-  const showHeaderTools = state.mode !== "prepare" || state.waves.length > 0;
+  const showDeck = state.waves.length > 0 || logControls.stats?.hasData;
+  const showHeaderTools = state.mode !== "prepare" || showDeck;
   const ReadingArea = studying ? StudyReadingArea : "main";
   const progress =
     state.mode === "study"
@@ -387,7 +395,7 @@ export default function App() {
             {state.undo && !undoToastVisible ? <button ref={headerUndoRef} type="button" className="header-button undo-button" onClick={() => dispatch({ type: "UNDO" })}>{state.undo.label}</button> : null}
             {showHeaderTools ? (
               <>
-                {state.waves.length ? <button type="button" className="header-button" onClick={() => openPanel("deck")}>词表</button> : null}
+                {showDeck ? <button type="button" className="header-button" onClick={() => openPanel("deck")}>词表</button> : null}
                 <button type="button" className="header-icon-button" onClick={() => openPanel("settings")} aria-label="设置">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" /><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2.9 2.9-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2h-4v-.2a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.9-2.9.1-.1A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1H3v-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2.9-2.9.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V3h4v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.9 2.9-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1h.2v4h-.2a1.6 1.6 0 0 0-1.5 1Z" /></svg>
                 </button>
@@ -530,6 +538,7 @@ export default function App() {
         onClose={closePanel}
         onAddDeck={() => { closePanel(); dispatch({ type: "OPEN_PREPARE" }); }}
         onQuiz={(kind) => { dispatch({ type: "START_QUIZ", kind }); closePanel(); }}
+        logControls={logControls}
         onExportJson={() => downloadText(JSON.stringify(exportDeck, null, 2), "application/json", "flashvocab-deck.json")}
         onExportWaveJson={(wave) => {
           const waveDeck = buildExportDeck(state.sourceDeck, state.removedCardIds, wave.id);

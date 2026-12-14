@@ -1,3 +1,4 @@
+import LearningLogControls from "./LearningLogControls.jsx";
 import { shortcutFromKey, shortcutLabel } from "../shortcuts.js";
 import { useEffect, useRef, useState } from "react";
 import InfoTip from "./InfoTip.jsx";
@@ -71,6 +72,7 @@ export default function ManagePanel({
   onClose,
   onAddDeck,
   onQuiz,
+  logControls,
   onExportJson,
   onExportWaveJson,
   onExportMarkdown,
@@ -215,8 +217,8 @@ export default function ManagePanel({
             <h3 id="confirm-title">{confirmAction === "reset" ? "重置学习进度？" : "替换为示例词表？"}</h3>
             <p>
               {confirmAction === "reset"
-                ? "词表和已移出词保留，学习进度和练习设置将重置；外观不变。"
-                : "当前词表将替换为 24 个示例词，可撤销。"}
+                ? "词表和已移出词保留，学习进度和练习设置将重置；外观不变。学习日志独立保留 90 天。"
+                : "当前词表将替换为 24 个示例词，可撤销。学习日志独立保留 90 天。"}
             </p>
             <div className="inline-actions">
               <button type="button" className="danger-action" onClick={confirm}>确认{confirmAction === "reset" ? "重置" : "替换"}</button>
@@ -339,7 +341,7 @@ export default function ManagePanel({
                       {deletingId === wave.id ? (
                         <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-delete-title" onKeyDown={cancelDeleteOnEscape}>
                           <h3 id="wave-delete-title">删除「{wave.name}」？</h3>
-                          <p>这张词表的单词和学习进度会一并删除，可撤销。</p>
+                          <p>这张词表的单词和学习进度会一并删除，可撤销。学习日志独立保留 90 天。</p>
                           <div className="inline-actions">
                             <button type="button" className="tertiary-action" autoFocus onClick={(event) => { event.stopPropagation(); cancelDelete(); }}>取消</button>
                             <button type="button" className="danger-action" onClick={() => onWaveAction({ type: "DELETE_WAVE", waveId: wave.id })}>确认删除</button>
@@ -381,7 +383,7 @@ export default function ManagePanel({
                       <section className="confirm-box wave-delete-confirm" aria-labelledby="wave-batch-delete-title" onKeyDown={cancelDeleteOnEscape}>
                         <h3 id="wave-batch-delete-title">删除这 {selectedWaves.length} 份词表？</h3>
                         <p>{selectedWaves.map(({ name }) => name).join("、")}</p>
-                        <p>这些词表的单词和学习进度会一并删除，可撤销。</p>
+                        <p>这些词表的单词和学习进度会一并删除，可撤销。学习日志独立保留 90 天。</p>
                         <div className="inline-actions">
                           <button type="button" className="tertiary-action" autoFocus onClick={cancelDelete}>取消</button>
                           <button
@@ -413,11 +415,12 @@ export default function ManagePanel({
 
             <details className="panel-details">
               <summary>备份与导出</summary>
-              <p>共 {sourceDeck.length} 词（{removedEntries.length} 词已移出，导出时不含）</p>
+              <p>词表共 {sourceDeck.length} 词（{removedEntries.length} 词已移出，导出时不含）</p>
               <div className="button-grid">
                 <button type="button" className="tertiary-action" onClick={onExportJson} disabled={!sourceDeck.length}>导出全部 JSON（备份）</button>
                 <button type="button" className="tertiary-action" onClick={onExportMarkdown} disabled={!sourceDeck.length}>导出 Markdown（阅读）</button>
               </div>
+              <LearningLogControls controls={logControls} />
             </details>
 
             <details className="panel-details">

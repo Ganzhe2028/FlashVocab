@@ -1099,3 +1099,19 @@ textarea {
 .shortcut-key[aria-pressed="true"] { border-color: var(--teal); color: var(--teal); }
 .shortcut-key:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .shortcut-message { min-height: 1.4em; margin: 8px 0; color: var(--muted); font-size: .82rem; }
+
+.learning-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.9rem;
+}
+.log-heading, .log-range { display: flex; align-items: center; gap: 6px; }
+.log-heading h3 { margin: 0; font-size: 0.96rem; }
+.log-range { justify-content: space-between; flex-wrap: wrap; }
+.learning-log > p { margin: 0; color: var(--muted); font-size: 0.82rem; line-height: 1.55; }
+.learning-log > .text-button { justify-self: center; min-height: 32px; font-size: 0.82rem; color: var(--coral); }
+.learning-log > .text-button:disabled { opacity: 0.5; cursor: not-allowed; }

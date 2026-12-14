@@ -2039,3 +2039,68 @@ describe("FlashVocab 3.0", () => {
     },
   );
 });
+
+describe("local learning log", () => {
+  const openLog = () => {
+    openDeck();
+    fireEvent.click(screen.getByText("备份与导出"));
+    return screen.getByRole("region", { name: "学习日志" });
+  };
+  test("exports both copy types, an override and distinct repeats from the UI", async () => {
+    saveAssets();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    render(<App />);
+    fireEvent.click(currentWordButton());
+    press("q", "KeyQ");
+    navigator.clipboard.writeText.mockRejectedValueOnce(new Error("denied"));
+    fireEvent.click(currentWordButton(), { shiftKey: true });
+    press("e", "KeyE");
+    press("e", "KeyE");
+    press("e", "KeyE");
+    press("q", "KeyQ");
+    press("q", "KeyQ");
+    const log = openLog();
+    await within(log).findByText("已记录 1 次学习 · 3 次认词");
+    fireEvent.click(within(log).getByRole("button", { name: "导出学习日志 JSON" }));
+    await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(JSON.parse(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(URL.createObjectURL.mock.calls[0][0]);
+    });
+    expect(data.exposures.map(e => e.final)).toEqual([false, false, true]);
+    expect(data.exposures[0]).toMatchObject({ initial: true, changed: true, scored: true });
+    expect(data.events.filter(e => e.type.startsWith("copy")).map(e => [e.phase, e.result])).toEqual([
+      ["before", "success"], ["answer", "manual"],
+    ]);
+    expect(JSON.stringify(data)).not.toContain("当前单词：");
+  });
+
+  test("pause and confirmed clear are independent of learning progress and the record preference", async () => {
+    saveAssets();
+    render(<App />);
+    const initial = openLog();
+    await within(initial).findByText("暂无学习记录");
+    expect(within(initial).getByRole("button", { name: "导出学习日志 JSON" }).disabled).toBe(true);
+    closePanel();
+    press("e", "KeyE");
+    press("q", "KeyQ");
+    const log = openLog();
+    await within(log).findByText("已记录 1 次学习 · 2 次认词");
+    fireEvent.click(within(log).getByRole("switch", { name: "自动记录" }));
+    closePanel();
+    press("q", "KeyQ");
+    press("q", "KeyQ");
+    const snapshot = localStorage.getItem(MASTERY_STORAGE_KEY);
+    const panel = openLog();
+    fireEvent.click(within(panel).getByText("清空学习日志"));
+    fireEvent.click(within(panel).getByText("取消"));
+    expect(within(panel).getByText("已记录 1 次学习 · 2 次认词")).toBeTruthy();
+    fireEvent.click(within(panel).getByText("清空学习日志"));
+    fireEvent.click(within(panel).getByText("确认清空"));
+    await within(panel).findByText("暂无学习记录");
+    expect(localStorage.getItem(MASTERY_STORAGE_KEY)).toBe(snapshot);
+    expect(within(panel).getByRole("switch", { name: "自动记录" }).checked).toBe(false);
+  });
+});

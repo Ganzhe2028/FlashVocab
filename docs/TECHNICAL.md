@@ -33,6 +33,8 @@
 src/
   App.jsx                 组合视图、分发学习动作、协调应用层副作用
   learningAlgorithm.js    状态机、队列、评分、休整、Undo 槽
+  learningLog.js          观察学习操作、展示、计时、复制与场次
+  learningLogExport.js    导出字段说明、展示间隔、历史词表索引
   cardIdentity.js         按原词表顺序计算稳定卡片 ID
   mastery.js              掌握度、优先级、毕业判定
   waveModel.js            词表波次（分组）元数据
@@ -48,16 +50,19 @@ src/
     QuestionView.jsx      小练习
     StatusView.jsx        结算页 / 已掌握页
     ManagePanel.jsx       词表 / 设置 / 帮助三段式面板
+    LearningLogControls.jsx  学习日志开关、范围、下载与清空
     InfoTip.jsx           统一的 info 图标 + 按需 tooltip
     AIPreparationControls.jsx
     MemoryPicture.jsx     本地 SVG 记忆图渲染器（当前未挂载）
   hooks/
+    useLearningLog.js     日志生命周期、失焦和面板计时、管理操作
     useAppKeyboard.js     全局快捷键
     useQuietChrome.js     周边元素自动隐退
     usePronunciation.js   Web Speech 发音
     useThemePreference.js 外观偏好
   storage/
     learningStorage.js    词表与移出记录的持久化与校验
+    learningLogStorage.js  日志 IndexedDB、过期清理和内存降级
     masteryStorage.js     掌握度的持久化与校验
   utils/
     deckData.js           词条规范化、旧存储字段兼容、Markdown 导出
@@ -115,6 +120,7 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 | --- | --- | --- |
 | `flashvocab-3-assets-v1` | `{ version, sourceDeck, removedCardIds, waves }` | schema `2` |
 | `flashvocab-mastery-v1` | `{ version, mastery }`，其中每词为 `{ streak, mistakes, fuzzy, lastSeen }` | schema `1` |
+| `flashvocab-log-enabled-v1` | 日志自动记录开关，缺省开启，值为 `on` 或 `off` | — |
 | `flashvocab-theme-v1` | `system` / `light` / `dark` | — |
 | `flashvocab-shortcuts-v1` | `{ known, unknown }`，见[认词快捷键](#认词快捷键) | — |
 | `flashvocab-deck-sort-v1` | 词表列表的 `newest` / `oldest` / `name` 排序偏好 | — |
@@ -131,6 +137,16 @@ AGENTS.md                 开发约定、交付要求与规格索引（每次任
 「多选」以词表 ID 记录勾选，排序时保留，退出多选或关闭面板时清空。「复习所选」将所选组标记为在背，其余组收起，沿用现有词表存储。重建学习队列时，将所选组已掌握词的连续答对次数归零，已移出的词仍跳过。「撤销切换」恢复原词表状态、掌握度和学习现场。
 
 确认删除一组或多组词表后，一次移除对应的词、移出记录和掌握度。删除收起的词表时保留学习现场，若正在做小练习则返回学习页。删除在背词表会根据其余在背的词表重建学习队列；没有在背的词表时回到导入页，仍可用「词表」打开剩余词表。删除最后一组会进入首次导入页，顶部工具栏仍可撤销。一次「撤销删除」恢复本批删除前的词表、记录和学习现场。
+
+### 学习日志
+
+`App` 在同步发音和提交学习状态后，将前后状态及已接受的操作交给 [学习日志](../src/learningLog.js)。日志只提取需要的字段，不重新运行 reducer，也不保存原始 action、API key、提示词、剪贴板内容或拼写输入。学习算法变动时更新 `ALGORITHM_VERSION`，导出结构变动时单独维护 `schemaVersion`。
+
+- IndexedDB `flashvocab-learning-log` v1 按 `sessions`、`exposures`、`events` 存储。记录有独立主键及时间索引，展示和事件按场次索引。操作按序增量写入，查询、清空排在已接受的写入之后。离页时用 `sessionStorage` 的 `flashvocab-log-exit-v1` 临时保存尚未完成的批次，恢复页面时按原 ID 补写。数据库不可用时新记录仅在当前页面保留，仍可导出。
+- 启动、每天及导出前清理早于 90 天的记录。删除词表、重置、替换示例不清日志，有记录时保留「词表」入口。清空日志独立确认、不可撤销，废弃旧复制回调，保留记录开关及词表进度。
+- 初次展示先计时，首次操作再关联场次。暂停记录、离页或 30 分钟无操作结束场次。最近一次按实际学习活动选取，跳过纯管理操作。7 天和 90 天均按导出时刻向前滚动，保留混刷顺序。文件包含 `metadata`、`sessions`、`decks`、`exposures`、`events`，见[字段说明](../src/learningLogExport.js)。导出时保留当时的名称、ID 变化和撤销关联。
+- 同场次按 `seq` 关联展示与操作。每次展示的 `initial` 和 `final` 分别表示第一次选择和前进时的判断，未完成时 `final` 为空。按 `scored` 区分是否计分。加练队列的词数含当前加练，待加练次数为剩余次数之和。重复间隔按同场次同卡片两次展示之间的认词卡数计算。
+- 面板打开、失焦和页面不可见时暂停有效计时。复制事件在点击时绑定 `exposureId` 和答案阶段，普通复制与深度理解提示词分开记。异步回调只更新原事件，失败时标明展示了手动复制入口。拼写只记首答、看答案及完成情况，小练习记题型与首答结果。
 
 ## 5. 学习算法
 
@@ -276,7 +292,7 @@ npm run build       Vite 生产构建
 npm run check       以上四步串联，交付门槛
 ```
 
-当前基线：**91 项 Node 测试、92 项 UI 测试、ESLint、生产构建全绿**（2026-12-12 拼写输入复核，见 [Updates](../Updates.md)）。
+当前基线：**100 项 Node 测试、94 项 UI 测试、ESLint、生产构建全绿**（2026-12-14 学习日志与导出，见 [Updates](../Updates.md)）。
 
 测试与模块同目录（`*.test.js` / `*.test.jsx`），UI 环境配置在 `src/test/setup.js`。逻辑测试注入固定 `random` 和固定时间，不依赖真实随机数。
 
@@ -310,6 +326,7 @@ npm run check       以上四步串联，交付门槛
 | --- | --- |
 | 改认词 / 拼写流程 | `learningAlgorithm.js` 的 reducer，再核对 `App.test.jsx` |
 | 改认词键位 | [认词快捷键](#认词快捷键)、`shortcuts.js`、`hooks/useAppKeyboard.js`，再核对 `App.test.jsx` |
+| 改学习日志 | [学习日志](#学习日志)、`learningLog.test.js` 和 `App.test.jsx` |
 | 改休整、毕业、排序规则 | `learningAlgorithm.js` 的 `recordReview` / `buildRoundCardIds`、`mastery.js` |
 | 改正式导入的格式或校验 | `components/ImportView.jsx` 读取文件或粘贴内容，`utils/jsonDeck.js` 统一校验 JSON，配套 `jsonDeck.test.js`。本地旧词表兼容和 Markdown 导出见 `utils/deckData.js`。 |
 | 改 AI 补全的提示词或解析 | `utils/importFill.js`，校验规则是硬约束，放松前先想清楚会不会写入坏数据 |
