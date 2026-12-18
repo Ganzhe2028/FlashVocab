@@ -66,11 +66,11 @@ export const buildScenario = ({ entry, sourceDeck, random = Math.random }) => {
 
 export const buildWordBank = ({ entry, sourceDeck, extraDeck = [], extraCount = 3, random = Math.random }) => {
   const examples = (Array.isArray(entry.examples) ? entry.examples : []).filter((example) =>
-    typeof example.focus === "string" && example.focus.trim() && example.sentence?.includes(example.focus));
+    typeof example.focus === "string" && example.focus.trim() && example.sentence?.includes(example.focus) &&
+    maskTarget(example.focus, entry.term) && maskTarget(example.sentence, entry.term));
   if (!examples.length) return null;
   const example = examples[Math.floor(random() * examples.length)];
-  const blanked = example.sentence.split(example.focus).join("____");
-  const prompt = maskTarget(blanked, entry.term) ?? blanked;
+  const prompt = maskTarget(example.sentence, entry.term);
   const current = new Map(sourceDeck.filter((candidate) => key(candidate.term)).map((candidate) => [key(candidate.term), candidate.term]));
   current.set(key(entry.term), entry.term);
   const extra = new Map();

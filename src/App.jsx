@@ -27,8 +27,7 @@ import {
   getCurrentStudyCardId,
   learningReducer,
 } from "./learningAlgorithm.js";
-import { readDeckAssets, writeDeckAssets } from "./storage/learningStorage.js";
-import { readMastery, writeMastery } from "./storage/masteryStorage.js";
+import { loadLearningData } from "./storage/learningPersistence.js";
 import {
   buildMarkdownExport,
   normalizeDeck,
@@ -54,11 +53,8 @@ const commitLearningTransition = (_previous, next) => next;
 export default function App() {
   const shellRef = useRef(null);
   useEffect(() => observeSmoothButtonCorners(shellRef.current), []);
-  const [loaded] = useState(() => {
-    const assets = readDeckAssets();
-    const mastery = readMastery();
-    return { ...assets, mastery: mastery.mastery, warning: [assets.warning, mastery.warning].filter(Boolean).join(" ") };
-  });
+  const [loaded] = useState(loadLearningData);
+  const [storageWarning, setStorageWarning] = useState(loaded.warning);
   const [state, commitTransition] = useReducer(
     commitLearningTransition,
     loaded.assets,
@@ -94,7 +90,7 @@ export default function App() {
   const preparationRequestRef = useRef(null);
   const latestStateRef = useRef(state);
   latestStateRef.current = state;
-  const [panelMessage, setPanelMessage] = useState(loaded.warning ?? "");
+  const [panelMessage, setPanelMessage] = useState("");
   const [copyFeedback, setCopyFeedback] = useState("");
   const [manualCopy, setManualCopy] = useState("");
   const [undoToastVisible, setUndoToastVisible] = useState(false);
@@ -161,20 +157,13 @@ export default function App() {
     return buildExportDeck(state.sourceDeck, state.removedCardIds);
   }, [state.removedCardIds, state.sourceDeck]);
 
+  const persistentData = useMemo(() => ({
+    sourceDeck: state.sourceDeck, removedCardIds: state.removedCardIds,
+    waves: state.waves, mastery: state.mastery,
+  }), [state.sourceDeck, state.removedCardIds, state.waves, state.mastery]);
   useEffect(() => {
-    const result = writeDeckAssets({
-      sourceDeck: state.sourceDeck,
-      removedCardIds: state.removedCardIds,
-      waves: state.waves,
-    });
-    if (!result.success) {
-      setPanelMessage("浏览器未允许保存词表，本次可用，关闭后可能丢失。");
-    }
-  }, [state.removedCardIds, state.sourceDeck, state.waves]);
-
-  useEffect(() => {
-    if (!writeMastery(state.mastery).success) setPanelMessage("浏览器未允许保存进度，本次可用，关闭后可能丢失。");
-  }, [state.mastery]);
+    loaded.save(persistentData, setStorageWarning);
+  }, [loaded, persistentData]);
 
   useEffect(() => {
     const request = preparationRequestRef.current;
@@ -421,6 +410,7 @@ export default function App() {
       ) : null}
 
       <ReadingArea {...(studying ? { cardId: currentStudyId, step: state.studySteps } : {})} className={`reading-column${state.mode === "prepare" ? " is-importing" : ""}${state.mode === "study" || state.mode === "spell" ? " is-learning" : ""}`}>
+        {storageWarning && !panelOpen ? <p className="page-notice" role="alert">{storageWarning}</p> : null}
         {state.notice && !undoToastVisible ? <p className="page-notice" role="status">{state.notice}</p> : null}
         {state.mode === "prepare" ? (
           <ImportView
@@ -533,7 +523,7 @@ export default function App() {
         onSetShortcuts={updateShortcuts}
         themePreference={themePreference}
         pronunciationSupported={pronunciationSupported}
-        message={panelMessage}
+        message={[storageWarning, panelMessage].filter(Boolean).join(" ")}
         initialConfirmAction={panelConfirmRequest}
         onClose={closePanel}
         onAddDeck={() => { closePanel(); dispatch({ type: "OPEN_PREPARE" }); }}

@@ -63,11 +63,11 @@ test("scenario hides every complete target occurrence and leaves inflected or un
   assert.equal(buildScenario({ entry: sourceDeck[0], sourceDeck }), null);
 });
 
-test("word bank blanks the exact focus phrase and includes every current word plus old-wave extras", () => {
+test("word bank blanks only the target in a phrase and includes every current word plus old-wave extras", () => {
   const target = { ...entry, examples: [{ sentence: "We devise a plan today.", focus: "devise a plan" }] };
   const question = buildWordBank({ entry: target, sourceDeck,
     extraDeck: [{ term: "old1" }, { term: "old2" }, { term: "old3" }, { term: "old4" }], random: () => 0.99 });
-  assert.equal(question.prompt, "We ____ today.");
+  assert.equal(question.prompt, "We ____ a plan today.");
   assert.equal(question.answer, "devise");
   assert.equal(question.options.length, sourceDeck.length + 3);
   assert.equal(question.extraCount, 3);
@@ -80,6 +80,7 @@ test("word bank can use counterpart extras, reports available count, and skips i
   const target = { ...entry, relatedWord: "invent — 构想", examples: [{ sentence: "We devise a plan.", focus: "devise a plan" }] };
   const question = buildWordBank({ entry: target, sourceDeck: [target] });
   assert.equal(question.extraCount, 1);
+  assert.equal(buildWordBank({ entry: { ...target, examples: [{ sentence: "We devised a plan.", focus: "devised a plan" }] }, sourceDeck }), null);
   assert.deepEqual(new Set(question.options), new Set(["devise", "invent"]));
   assert.equal(buildWordBank({ entry: { ...target, examples: [{ sentence: "Some sentence.", focus: "absent" }] }, sourceDeck }), null);
 });

@@ -464,6 +464,25 @@ export const learningReducer = (state, action) => {
     case "END_QUIZ": {
       if (state.mode !== "quiz") return state;
       const returned = { ...state.quiz.returnState, mastery: state.mastery, undo: state.undo, quickKnownEnabled: state.quickKnownEnabled };
+      const summary = returned.mode === "summary";
+      if (summary) {
+        returned.roundSummary = { ...returned.roundSummary,
+          mastery: summarizeMastery(state.mastery, getActiveCardIds(returned)) };
+      }
+      if (returned.mode === "mastered" || (summary && returned.roundNextMode === "mastered")) {
+        const queue = buildRoundCardIds({
+          cardIds: getActiveCardIds(returned), mastery: returned.mastery,
+          mode: "study", round: returned.completedRounds.study + 1, random,
+        });
+        if (queue.length) {
+          const learningState = { ...returned.learningState };
+          for (const id of queue) learningState[id] = { ...learningState[id], study: createModeProgress() };
+          return { ...returned, ...(summary ? { roundNextMode: "study" } : { mode: "study" }),
+            learningState, studyQueueIds: queue, studyIndex: 0,
+            studySteps: 0, studyPractices: [], studyPracticeId: null, studyRoundResults: {},
+            revealed: false, studyResult: null };
+        }
+      }
       return returned;
     }
     case "RESTORE_GRADUATED": {
@@ -540,8 +559,8 @@ export const learningReducer = (state, action) => {
       if (state.mode !== "spell") return state;
       const cardId = state.spellQueueIds[state.spellIndex];
       const entryIndex = createCardIds(state.sourceDeck).indexOf(cardId);
-      const answer = state.sourceDeck[entryIndex]?.term?.trim().toLocaleLowerCase();
-      const submitted = state.spellInput.trim().toLocaleLowerCase();
+      const answer = state.sourceDeck[entryIndex]?.term?.trim().replace(/\s+/gu, " ").toLocaleLowerCase();
+      const submitted = state.spellInput.trim().replace(/\s+/gu, " ").toLocaleLowerCase();
       if (!submitted && state.spellResult !== null) return state;
       const isCorrect = submitted === answer;
       const round = state.completedRounds.spell + 1;

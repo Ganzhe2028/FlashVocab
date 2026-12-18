@@ -61,7 +61,7 @@ export default function SpellView({
   };
 
   const handleChange = (event) => {
-    const next = event.target.value;
+    const next = event.target.value.replace(/\p{Zs}/gu, " ");
     if (!compositionInput(event.nativeEvent) && /^[\x20-\x7e\p{Script=Latin}\p{Mark}‘’–—]*$/u.test(next)) {
       onChange(next);
     }
